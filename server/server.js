@@ -11,7 +11,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Rotas - SEM o /src/
+
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/pomodoro', require('./routes/pomodoroRoutes'));
 

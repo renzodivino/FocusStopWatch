@@ -26,7 +26,9 @@ module.exports = (req, res, next) => {
 
     jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
         if (err) {
-            return res.status(401).json({ message: 'Token inválido' });
+            return res.status(401).json({ 
+                message: 'Token inválido' 
+            });
         }
 
         req.userId = decoded.id;

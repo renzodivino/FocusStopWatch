@@ -2,18 +2,30 @@ const Usuario = require('../models/Usuario');
 const jwt = require('jsonwebtoken');
 const { Op } = require('sequelize');
 
-
-
 exports.registrar = async (req, res) => {
     try {
+        // Codigo assincrono
         const { username, email, password } = req.body;
+
+        if( !email || !email.includes('@')){
+            return res.status(400).json({
+                message: 'Email invalido'
+            })
+        }
+
+        if(!password || password.length < 6){
+            return res.status(400).json({
+                message: 'a senha deve ter no minimo 6 caracteres'
+            })
+        }
+
 
         if (!username || !email || !password) {
             return res.status(400).json({ 
                 message: 'Todos os campos são obrigatórios' 
             });
         }
-
+        // Aguarda a busca no banco de dados
         const existe = await Usuario.findOne({
             where: {
                 [Op.or]: [{ username }, { email }]
@@ -25,7 +37,7 @@ exports.registrar = async (req, res) => {
                 message: 'Usuário ou email já existe' 
             });
         }
-
+        // Aguarda a criação do usuário
         const usuario = await Usuario.create({ 
             username, 
             email, 
@@ -49,6 +61,7 @@ exports.registrar = async (req, res) => {
         });
 
     } catch (error) {
+        //o catch vai capturar cada erro que ocorrer nas operacoes async
         console.error('Erro no registro:', error);
         res.status(500).json({ 
             message: 'Erro interno do servidor',
