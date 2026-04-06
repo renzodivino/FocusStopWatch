@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import axios from 'axios';
+import { createClient } from '@supabase/supabase-js';
 import './Pomodoro.css';
 
-const API_URL = 'http://localhost:3001/api';
+const supabaseUrl = 'https://sexovlwlumzdbdogsopt.supabase.co';
+const supabaseAnonKey = 'sb_publishable_SExjey70MXpDLcVXcaa3wg_ryn9HV';
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 function Pomodoro() {
     const [tempo, setTempo] = useState({ horas: 0, minutos: 25, segundos: 0 });
@@ -28,59 +31,48 @@ function Pomodoro() {
     const [nome, setNome] = useState("");
     const [isCadastro, setIsCadastro] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [token, setToken] = useState(localStorage.getItem('token'));
-
-    const api = axios.create({
-        baseURL: API_URL,
-        headers: {
-            'Authorization': token ? `Bearer ${token}` : undefined
-        }
-    });
 
     useEffect(() => {
-        const savedToken = localStorage.getItem('token');
-        if (savedToken) {
-            setToken(savedToken);
-            buscarDadosUsuario(savedToken);
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            setLoggedInUser(JSON.parse(savedUser));
         }
         buscarRanking();
     }, []);
 
-    const buscarDadosUsuario = async (tokenAtual) => {
-        try {
-            const response = await api.get('/pomodoro/usuario/perfil', {
-                headers: { 'Authorization': `Bearer ${tokenAtual}` }
-            });
-            setLoggedInUser(response.data.usuario);
-            setCiclosCompletos(response.data.usuario.ciclosCompletos);
-            setTempoTotalSegundos(response.data.usuario.tempoTotalFoco);
-            setConquistas(response.data.usuario.conquistas || conquistas);
-        } catch (error) {
-            console.error('Erro ao buscar dados:', error);
-        }
-    };
-
     const buscarRanking = async () => {
         try {
-            const response = await api.get('/pomodoro/ranking');
-            setRanking(response.data);
+            const { data, error } = await supabase
+                .from('usuarios')
+                .select('nome, email, tempo_total_foco, ciclos_completos')
+                .order('tempo_total_foco', { ascending: false })
+                .limit(50);
+            
+            if (error) throw error;
+            setRanking(data || []);
         } catch (error) {
             console.error('Erro ao buscar ranking:', error);
         }
     };
 
-    const atualizarTempoBackend = async (tempoAdicional, ciclosAdicionais, novasConquistas) => {
-        if (!token) return;
+    const atualizarUsuario = async (tempoAdicional, ciclosAdicionais, novasConquistas) => {
+        if (!loggedInUser) return;
         
         try {
-            await api.post('/pomodoro/atualizar-tempo', {
-                tempoAdicional,
-                ciclosAdicionais,
-                conquistas: novasConquistas
-            });
+            const { error } = await supabase
+                .from('usuarios')
+                .update({
+                    tempo_total_foco: tempoTotalSegundos + tempoAdicional,
+                    ciclos_completos: ciclosCompletos + ciclosAdicionais,
+                    conquistas: novasConquistas,
+                    ultimo_acesso: new Date()
+                })
+                .eq('id', loggedInUser.id);
+            
+            if (error) throw error;
             await buscarRanking();
         } catch (error) {
-            console.error('Erro ao atualizar tempo:', error);
+            console.error('Erro ao atualizar usuário:', error);
         }
     };
 
@@ -152,7 +144,7 @@ function Pomodoro() {
         }
 
         setConquistas(novasConquistas);
-        await atualizarTempoBackend(tempoCicloEmSegundos, 1, novasConquistas);
+        await atualizarUsuario(tempoCicloEmSegundos, 1, novasConquistas);
     };
 
     useEffect(() => {
@@ -256,24 +248,37 @@ function Pomodoro() {
         setLoading(true);
         
         try {
-            const response = await api.post('/auth/login', { email, senha });
-            const { token: novoToken, usuario } = response.data;
+            const { data, error } = await supabase
+                .from('usuarios')
+                .select('*')
+                .eq('email', email)
+                .single();
             
-            localStorage.setItem('token', novoToken);
-            localStorage.setItem('user', JSON.stringify(usuario));
-            setToken(novoToken);
-            setLoggedInUser(usuario);
-            setCiclosCompletos(usuario.ciclosCompletos);
-            setTempoTotalSegundos(usuario.tempoTotalFoco);
-            setConquistas(usuario.conquistas || conquistas);
+            if (error || !data) {
+                alert("Email ou senha incorretos!");
+                setLoading(false);
+                return;
+            }
             
-            alert(`Bem-vindo de volta, ${usuario.nome}!`);
+            if (data.senha !== senha) {
+                alert("Email ou senha incorretos!");
+                setLoading(false);
+                return;
+            }
+            
+            setLoggedInUser(data);
+            localStorage.setItem('user', JSON.stringify(data));
+            setCiclosCompletos(data.ciclos_completos || 0);
+            setTempoTotalSegundos(data.tempo_total_foco || 0);
+            setConquistas(data.conquistas || conquistas);
+            
+            alert(`Bem-vindo de volta, ${data.nome}!`);
             setMostrarLoginCadastro(false);
             setEmail("");
             setSenha("");
             await buscarRanking();
         } catch (error) {
-            alert(error.response?.data?.error || "Erro ao fazer login");
+            alert("Erro ao fazer login");
         } finally {
             setLoading(false);
         }
@@ -290,21 +295,54 @@ function Pomodoro() {
         }
         
         try {
-            const response = await api.post('/auth/register', { nome, email, senha });
-            const { token: novoToken, usuario } = response.data;
+            const { data: existingUser } = await supabase
+                .from('usuarios')
+                .select('email')
+                .eq('email', email)
+                .single();
             
-            localStorage.setItem('token', novoToken);
-            localStorage.setItem('user', JSON.stringify(usuario));
-            setToken(novoToken);
-            setLoggedInUser(usuario);
+            if (existingUser) {
+                alert("Este email já está cadastrado!");
+                setLoading(false);
+                return;
+            }
             
-            alert(`Cadastro realizado com sucesso! Bem-vindo, ${usuario.nome}! 🎉`);
+            const novoUsuario = {
+                nome,
+                email,
+                senha,
+                tempo_total_foco: 0,
+                ciclos_completos: 0,
+                conquistas: {
+                    primeiroCiclo: false,
+                    tresCiclos: false,
+                    umaHora: false,
+                    duasHoras: false,
+                    cincoHoras: false
+                },
+                data_cadastro: new Date(),
+                ultimo_acesso: new Date()
+            };
+            
+            const { data, error } = await supabase
+                .from('usuarios')
+                .insert([novoUsuario])
+                .select()
+                .single();
+            
+            if (error) throw error;
+            
+            setLoggedInUser(data);
+            localStorage.setItem('user', JSON.stringify(data));
+            
+            alert(`Cadastro realizado com sucesso! Bem-vindo, ${nome}!`);
             setMostrarLoginCadastro(false);
             setEmail("");
             setSenha("");
             setNome("");
+            await buscarRanking();
         } catch (error) {
-            alert(error.response?.data?.error || "Erro ao cadastrar");
+            alert("Erro ao cadastrar");
         } finally {
             setLoading(false);
         }
@@ -312,13 +350,11 @@ function Pomodoro() {
 
     const handleLogout = () => {
         setLoggedInUser(null);
-        localStorage.removeItem('token');
         localStorage.removeItem('user');
-        setToken(null);
         alert("Você saiu da sua conta!");
     };
 
-    const rankingOrdenado = [...ranking].sort((a, b) => b.tempoTotalFoco - a.tempoTotalFoco);
+    const rankingOrdenado = [...ranking].sort((a, b) => b.tempo_total_foco - a.tempo_total_foco);
 
     return (
         <div className="div-Pai">
@@ -344,7 +380,7 @@ function Pomodoro() {
                                 <p>Tempo: {Math.floor(tempoTotalSegundos / 60)} min</p>
                             </div>
                             <button className="btn-logout" onClick={handleLogout}>
-                                Sair
+                                🚪 Sair
                             </button>
                         </div>
                     )}
@@ -413,7 +449,7 @@ function Pomodoro() {
                 {mostrarFormulario && (
                     <div className="Borda-Super">
                         <form onSubmit={aplicarTempoPersonalizado} className="form-content">
-                            <h3>Configurar Timer</h3>
+                            <h3>⏰ Configurar Timer</h3>
                             <div className="input-group">
                                 <label>Horas</label>
                                 <select name="horas" value={tempoPersonalizado.horas} onChange={handleTempoChange}>
@@ -474,14 +510,14 @@ function Pomodoro() {
                                         </thead>
                                         <tbody>
                                             {rankingOrdenado.map((item, index) => (
-                                                <tr key={item._id} style={{ borderBottom: '1px solid #eee' }}>
+                                                <tr key={index} style={{ borderBottom: '1px solid #eee' }}>
                                                     <td style={{ padding: '10px' }}>
                                                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}º`}
                                                     </td>
                                                     <td style={{ padding: '10px' }}>{item.nome}</td>
                                                     <td style={{ padding: '10px' }}>{item.email}</td>
-                                                    <td style={{ padding: '10px' }}>{Math.floor(item.tempoTotalFoco / 60)}</td>
-                                                    <td style={{ padding: '10px' }}>{item.ciclosCompletos}</td>
+                                                    <td style={{ padding: '10px' }}>{Math.floor(item.tempo_total_foco / 60)}</td>
+                                                    <td style={{ padding: '10px' }}>{item.ciclos_completos}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -551,7 +587,7 @@ function Pomodoro() {
                 ) : (
                     <div className="welcome-message">
                         <h1>Bem-vindo ao Focus Timer!</h1>
-                        <p>clique em "Entrar / Cadastrar" no menu lateral para começar</p>
+                        <p>Clique em "Entrar / Cadastrar" no menu lateral para começar</p>
                         <p>Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
                         <p>Participe do ranking mundial e veja seu progresso!</p>
                         <br/>
