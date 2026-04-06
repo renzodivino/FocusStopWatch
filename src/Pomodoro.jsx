@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import './Pomodoro.css';
 
 const supabaseUrl = 'https://sexovlwlumzdbdogsopt.supabase.co';
-const supabaseAnonKey = 'sb_publishable_SExjey70MXpDLcVXcaa3wg_ryn9HV';
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleG92bHdsdW16ZGJkb2dzb3B0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NjUyMTgsImV4cCI6MjA5MTA0MTIxOH0.F8y5M9HHs0__XCmcBjnaxtRjwsFN3HJDr8nQ6WD4-hE';
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
