@@ -8,6 +8,7 @@ function Pomodoro() {
     const [mostrarRanking, setMostrarRanking] = useState(false);
     const [tempoPersonalizado, setTempoPersonalizado] = useState({ horas: 0, minutos: 25, segundos: 0 });
     const intervaloRef = useRef(null);
+    const audioRef = useRef(null);
     const [conquistas, setConquistas] = useState({
         primeiroCiclo: false,
         tresCiclos: false,
@@ -25,7 +26,6 @@ function Pomodoro() {
     const [senha, setSenha] = useState("");
     const [isCadastro, setIsCadastro] = useState(false);
 
-    // Carregar dados do localStorage
     useEffect(() => {
         const savedUser = localStorage.getItem('user');
         if (savedUser) {
@@ -41,9 +41,11 @@ function Pomodoro() {
         if (savedUsuarios) {
             setUsuarios(JSON.parse(savedUsuarios));
         }
+
+        const audioElement = new Audio('data:audio/wav;base64,U3RlYWx0aCBpcyBhbiBlbGVjdHJvbmljIGdhbWUgYW5kIHNob3VsZCBiZSBwYWlkIGZvci4=');
+        audioRef.current = audioElement;
     }, []);
 
-    // Salvar dados no localStorage
     useEffect(() => {
         if (ranking.length > 0) {
             localStorage.setItem('focusRanking', JSON.stringify(ranking));
@@ -55,6 +57,28 @@ function Pomodoro() {
             localStorage.setItem('usuarios', JSON.stringify(usuarios));
         }
     }, [usuarios]);
+
+    const tocarSom = () => {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 880;
+            gainNode.gain.value = 0.5;
+            
+            oscillator.start();
+            
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 2);
+            oscillator.stop(audioContext.currentTime + 2);
+        } catch (error) {
+            console.log("Não foi possível reproduzir o som");
+        }
+    };
 
     const adicionarAoRanking = (usuario, tempoSegundos) => {
         const tempoHoras = (tempoSegundos / 3600).toFixed(1);
@@ -72,13 +96,16 @@ function Pomodoro() {
             const usuarioExistente = prevRanking.find(r => r.email === usuario.email);
             if (usuarioExistente) {
                 if (tempoSegundos > usuarioExistente.tempoSegundos) {
-                    return prevRanking.map(r => 
+                    const novoRanking = prevRanking.map(r => 
                         r.email === usuario.email ? { ...r, tempoSegundos: tempoSegundos, tempoHoras: tempoHoras, data: novoRegistro.data } : r
                     );
+                    return novoRanking;
                 }
                 return prevRanking;
             }
-            return [...prevRanking, novoRegistro];
+            const novoRanking = [...prevRanking, novoRegistro];
+            novoRanking.sort((a, b) => b.tempoSegundos - a.tempoSegundos);
+            return novoRanking;
         });
     };
 
@@ -86,7 +113,8 @@ function Pomodoro() {
         const novosCiclos = ciclosCompletos + 1;
         setCiclosCompletos(novosCiclos);
 
-        alert('Parabéns! Ciclo completado com sucesso!');
+        tocarSom();
+        alert('Tempo finalizado! Parabéns pelo foco!');
 
         const tempoCicloEmSegundos = tempoPersonalizado.horas * 3600 +
             tempoPersonalizado.minutos * 60 +
@@ -116,17 +144,17 @@ function Pomodoro() {
 
             if (tempoEmSegundos >= 3600 && !conquistas.umaHora) {
                 setConquistas(prev => ({ ...prev, umaHora: true }));
-                alert(' Conquista desbloqueada: 1 Hora de Foco! ');
+                alert('Conquista desbloqueada: 1 Hora de Foco!');
             }
             
             if (tempoEmSegundos >= 7200 && !conquistas.duasHoras) {
                 setConquistas(prev => ({ ...prev, duasHoras: true }));
-                alert(' Conquista desbloqueada: 2 Horas de Foco!');
+                alert('Conquista desbloqueada: 2 Horas de Foco!');
             }
             
             if (tempoEmSegundos >= 18000 && !conquistas.cincoHoras) {
                 setConquistas(prev => ({ ...prev, cincoHoras: true }));
-                alert(' Conquista desbloqueada: 5 Horas de Foco!');
+                alert('Conquista desbloqueada: 5 Horas de Foco!');
             }
         }
     };
@@ -232,7 +260,7 @@ function Pomodoro() {
             if (usuarioExistente) {
                 setLoggedInUser(usuarioExistente);
                 localStorage.setItem('user', JSON.stringify(usuarioExistente));
-                alert(`Bem-vindo de volta, ${usuarioExistente.nome}!`);
+                alert(`✨ Bem-vindo de volta, ${usuarioExistente.nome}! ✨`);
                 setMostrarLoginCadastro(false);
                 setEmail("");
                 setSenha("");
@@ -284,7 +312,7 @@ function Pomodoro() {
     const handleLogout = () => {
         setLoggedInUser(null);
         localStorage.removeItem('user');
-        alert("Você saiu da sua conta");
+        alert("👋 Você saiu da sua conta!");
     };
 
     const rankingOrdenado = [...ranking].sort((a, b) => b.tempoSegundos - a.tempoSegundos);
@@ -298,7 +326,7 @@ function Pomodoro() {
                             <h3>Focus Timer</h3>
                             <p>Entre para acompanhar seu progresso!</p>
                             <button className="btn-login" onClick={toggleLoginCadastro}>
-                                Entrar ou Cadastrar
+                                Entrar / Cadastrar
                             </button>
                         </div>
                     ) : (
@@ -313,7 +341,7 @@ function Pomodoro() {
                                 <p>Tempo: {Math.floor(tempoTotalSegundos / 60)} min</p>
                             </div>
                             <button className="btn-logout" onClick={handleLogout}>
-                                Sair
+                                🚪 Sair
                             </button>
                         </div>
                     )}
@@ -324,7 +352,7 @@ function Pomodoro() {
                 {mostrarLoginCadastro && (
                     <div className="Borda-Super">
                         <div className="form-content">
-                            <h3>{isCadastro ? " Criar Conta" : "Entrar"}</h3>
+                            <h3>{isCadastro ? "Criar Conta" : "Entrar"}</h3>
                             <form onSubmit={isCadastro ? handleCadastro : handleLogin}>
                                 <div className="input-group">
                                     <label>Email</label>
@@ -369,7 +397,7 @@ function Pomodoro() {
                 {mostrarFormulario && (
                     <div className="Borda-Super">
                         <form onSubmit={aplicarTempoPersonalizado} className="form-content">
-                            <h3>Configurar Timer</h3>
+                            <h3>⏰ Configurar Timer</h3>
                             <div className="input-group">
                                 <label>Horas</label>
                                 <select name="horas" value={tempoPersonalizado.horas} onChange={handleTempoChange}>
@@ -423,23 +451,26 @@ function Pomodoro() {
                                             <tr style={{ borderBottom: '2px solid #ddd' }}>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Posição</th>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Usuário</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Tempo (min)</th>
+                                                <th style={{ padding: '10px', textAlign: 'left' }}>Tempo (minutos)</th>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Data</th>
-                                              </tr>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             {rankingOrdenado.map((item, index) => (
                                                 <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
                                                     <td style={{ padding: '10px' }}>
                                                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}º`}
-                                                      </td>
+                                                    </td>
                                                     <td style={{ padding: '10px' }}>{item.usuario}</td>
                                                     <td style={{ padding: '10px' }}>{Math.floor(item.tempoSegundos / 60)}</td>
                                                     <td style={{ padding: '10px' }}>{item.data}</td>
-                                                  </tr>
+                                                </tr>
                                             ))}
                                         </tbody>
                                     </table>
+                                    <div style={{ marginTop: '15px', textAlign: 'center', fontSize: '12px', color: '#666' }}>
+                                        Total de usuários no ranking: {rankingOrdenado.length}
+                                    </div>
                                 </div>
                             )}
                             <button type="button" onClick={toggleRanking} className="cancelar-btn" style={{ marginTop: '15px' }}>
@@ -464,19 +495,20 @@ function Pomodoro() {
                         )}
                     </div>
                 </div>
+
                 {loggedInUser ? (
                     <>
                         <div className="welcome-message">
-                            <h1>Que bom que você está aqui, {loggedInUser.nome}</h1>
+                            <h1> Que bom que você está aqui, {loggedInUser.nome}!</h1>
                             {ciclosCompletos > 0 && (
-                                <p>Ciclos completados: {ciclosCompletos}</p>
+                                <p>🔄 Ciclos completados: {ciclosCompletos}</p>
                             )}
                             {tempoTotalSegundos > 0 && (
-                                <p>Tempo total de foco: {Math.floor(tempoTotalSegundos / 60)} minutos</p>
+                                <p>⏱️ Tempo total de foco: {Math.floor(tempoTotalSegundos / 60)} minutos</p>
                             )}
                             {(conquistas.primeiroCiclo || conquistas.tresCiclos || conquistas.umaHora || conquistas.duasHoras || conquistas.cincoHoras) && (
                                 <div className="conquistas">
-                                    <h3>Conquistas Desbloqueadas</h3>
+                                    <h3>🏆 Conquistas Desbloqueadas 🏆</h3>
                                     <ul>
                                         {conquistas.primeiroCiclo && <li>Primeiro Ciclo!</li>}
                                         {conquistas.tresCiclos && <li>3 Ciclos Completos!</li>}
@@ -493,17 +525,17 @@ function Pomodoro() {
                         </div>
 
                         <div className="botao-superior">
-                            <button className="button1" onClick={iniciar}> Iniciar</button>
-                            <button className="button2" onClick={pausar}> Pausar</button>
-                            <button className="button3" onClick={resetar}> Resetar</button>
+                            <button className="button1" onClick={iniciar}>Iniciar</button>
+                            <button className="button2" onClick={pausar}>Pausar</button>
+                            <button className="button3" onClick={resetar}>Resetar</button>
                         </div>
                     </>
                 ) : (
                     <div className="welcome-message">
-                        <h1> Bem-vindo ao Focus</h1>
+                        <h1> Bem-vindo ao Focus Timer!</h1>
                         <p>Clique em "Entrar / Cadastrar" no menu lateral para começar</p>
-                        <p>Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
-                        <p>Participe do ranking e veja seu progresso!</p>
+                        <p> Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
+                        <p> Participe do ranking e veja seu progresso!</p>
                         <br/>
                     </div>
                 )}
