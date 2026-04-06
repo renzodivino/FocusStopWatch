@@ -1,29 +1,24 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
-const dotenv = require('dotenv');
+require('dotenv').config();
 
-//servidor express
-
-dotenv.config();
+const authRoutes = require('./routes/authRoutes');
+const pomodoroRoutes = require('./routes/pomodoroRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log('MongoDB conectado com sucesso'))
+    .catch(err => console.error('Erro ao conectar MongoDB:', err));
 
-app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/pomodoro', require('./routes/pomodoroRoutes'));
+app.use('/api/auth', authRoutes);
+app.use('/api/pomodoro', pomodoroRoutes);
 
-app.get('/api/status', (req, res) => {
-    res.json({ 
-        status: 'online', 
-        message: 'API do Pomodoro funcionando!',
-        timestamp: new Date().toISOString()
-    });
-});
-
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-    console.log(`Servidor rodando em http://localhost:${PORT}`);
+    console.log(`Servidor rodando na porta ${PORT}`);
 });

@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
+import axios from 'axios';
 import './Pomodoro.css';
+
+const API_URL = 'http://localhost:3001/api';
 
 function Pomodoro() {
     const [tempo, setTempo] = useState({ horas: 0, minutos: 25, segundos: 0 });
@@ -8,7 +11,6 @@ function Pomodoro() {
     const [mostrarRanking, setMostrarRanking] = useState(false);
     const [tempoPersonalizado, setTempoPersonalizado] = useState({ horas: 0, minutos: 25, segundos: 0 });
     const intervaloRef = useRef(null);
-    const audioRef = useRef(null);
     const [conquistas, setConquistas] = useState({
         primeiroCiclo: false,
         tresCiclos: false,
@@ -20,43 +22,67 @@ function Pomodoro() {
     const [ciclosCompletos, setCiclosCompletos] = useState(0);
     const [tempoTotalSegundos, setTempoTotalSegundos] = useState(0);
     const [ranking, setRanking] = useState([]);
-    const [usuarios, setUsuarios] = useState([]);
     const [mostrarLoginCadastro, setMostrarLoginCadastro] = useState(false);
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
+    const [nome, setNome] = useState("");
     const [isCadastro, setIsCadastro] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [token, setToken] = useState(localStorage.getItem('token'));
+
+    const api = axios.create({
+        baseURL: API_URL,
+        headers: {
+            'Authorization': token ? `Bearer ${token}` : undefined
+        }
+    });
 
     useEffect(() => {
-        const savedUser = localStorage.getItem('user');
-        if (savedUser) {
-            setLoggedInUser(JSON.parse(savedUser));
+        const savedToken = localStorage.getItem('token');
+        if (savedToken) {
+            setToken(savedToken);
+            buscarDadosUsuario(savedToken);
         }
-        
-        const savedRanking = localStorage.getItem('focusRanking');
-        if (savedRanking) {
-            setRanking(JSON.parse(savedRanking));
-        }
-        
-        const savedUsuarios = localStorage.getItem('usuarios');
-        if (savedUsuarios) {
-            setUsuarios(JSON.parse(savedUsuarios));
-        }
-
-        const audioElement = new Audio('data:audio/wav;base64,U3RlYWx0aCBpcyBhbiBlbGVjdHJvbmljIGdhbWUgYW5kIHNob3VsZCBiZSBwYWlkIGZvci4=');
-        audioRef.current = audioElement;
+        buscarRanking();
     }, []);
 
-    useEffect(() => {
-        if (ranking.length > 0) {
-            localStorage.setItem('focusRanking', JSON.stringify(ranking));
+    const buscarDadosUsuario = async (tokenAtual) => {
+        try {
+            const response = await api.get('/pomodoro/usuario/perfil', {
+                headers: { 'Authorization': `Bearer ${tokenAtual}` }
+            });
+            setLoggedInUser(response.data.usuario);
+            setCiclosCompletos(response.data.usuario.ciclosCompletos);
+            setTempoTotalSegundos(response.data.usuario.tempoTotalFoco);
+            setConquistas(response.data.usuario.conquistas || conquistas);
+        } catch (error) {
+            console.error('Erro ao buscar dados:', error);
         }
-    }, [ranking]);
+    };
 
-    useEffect(() => {
-        if (usuarios.length > 0) {
-            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    const buscarRanking = async () => {
+        try {
+            const response = await api.get('/pomodoro/ranking');
+            setRanking(response.data);
+        } catch (error) {
+            console.error('Erro ao buscar ranking:', error);
         }
-    }, [usuarios]);
+    };
+
+    const atualizarTempoBackend = async (tempoAdicional, ciclosAdicionais, novasConquistas) => {
+        if (!token) return;
+        
+        try {
+            await api.post('/pomodoro/atualizar-tempo', {
+                tempoAdicional,
+                ciclosAdicionais,
+                conquistas: novasConquistas
+            });
+            await buscarRanking();
+        } catch (error) {
+            console.error('Erro ao atualizar tempo:', error);
+        }
+    };
 
     const tocarSom = () => {
         try {
@@ -80,36 +106,7 @@ function Pomodoro() {
         }
     };
 
-    const adicionarAoRanking = (usuario, tempoSegundos) => {
-        const tempoHoras = (tempoSegundos / 3600).toFixed(1);
-        const dataAtual = new Date();
-        const novoRegistro = {
-            id: Date.now(),
-            usuario: usuario.nome,
-            email: usuario.email,
-            tempoSegundos: tempoSegundos,
-            tempoHoras: tempoHoras,
-            data: `${dataAtual.getDate()}/${dataAtual.getMonth() + 1}/${dataAtual.getFullYear()}`
-        };
-
-        setRanking(prevRanking => {
-            const usuarioExistente = prevRanking.find(r => r.email === usuario.email);
-            if (usuarioExistente) {
-                if (tempoSegundos > usuarioExistente.tempoSegundos) {
-                    const novoRanking = prevRanking.map(r => 
-                        r.email === usuario.email ? { ...r, tempoSegundos: tempoSegundos, tempoHoras: tempoHoras, data: novoRegistro.data } : r
-                    );
-                    return novoRanking;
-                }
-                return prevRanking;
-            }
-            const novoRanking = [...prevRanking, novoRegistro];
-            novoRanking.sort((a, b) => b.tempoSegundos - a.tempoSegundos);
-            return novoRanking;
-        });
-    };
-
-    const verificarConquistas = () => {
+    const verificarConquistas = async () => {
         const novosCiclos = ciclosCompletos + 1;
         setCiclosCompletos(novosCiclos);
 
@@ -123,40 +120,39 @@ function Pomodoro() {
         const novoTempoTotal = tempoTotalSegundos + tempoCicloEmSegundos;
         setTempoTotalSegundos(novoTempoTotal);
 
-        if (loggedInUser && novoTempoTotal >= 10) {
-            adicionarAoRanking(loggedInUser, novoTempoTotal);
-        }
+        const novasConquistas = { ...conquistas };
 
         if (!conquistas.primeiroCiclo) {
-            setConquistas(prev => ({ ...prev, primeiroCiclo: true }));
+            novasConquistas.primeiroCiclo = true;
             alert('Conquista desbloqueada: Primeiro Ciclo!');
         }
 
         if (novosCiclos === 3 && !conquistas.tresCiclos) {
-            setConquistas(prev => ({ ...prev, tresCiclos: true }));
+            novasConquistas.tresCiclos = true;
             alert('Conquista desbloqueada: 3 Ciclos Completos!');
         }
 
-        if (novosCiclos >= 1) {
-            const tempoEmSegundos = tempoPersonalizado.horas * 3600 +
-                tempoPersonalizado.minutos * 60 +
-                tempoPersonalizado.segundos;
+        const tempoEmSegundos = tempoPersonalizado.horas * 3600 +
+            tempoPersonalizado.minutos * 60 +
+            tempoPersonalizado.segundos;
 
-            if (tempoEmSegundos >= 3600 && !conquistas.umaHora) {
-                setConquistas(prev => ({ ...prev, umaHora: true }));
-                alert('Conquista desbloqueada: 1 Hora de Foco!');
-            }
-            
-            if (tempoEmSegundos >= 7200 && !conquistas.duasHoras) {
-                setConquistas(prev => ({ ...prev, duasHoras: true }));
-                alert('Conquista desbloqueada: 2 Horas de Foco!');
-            }
-            
-            if (tempoEmSegundos >= 18000 && !conquistas.cincoHoras) {
-                setConquistas(prev => ({ ...prev, cincoHoras: true }));
-                alert('Conquista desbloqueada: 5 Horas de Foco!');
-            }
+        if (tempoEmSegundos >= 3600 && !conquistas.umaHora) {
+            novasConquistas.umaHora = true;
+            alert('Conquista desbloqueada: 1 Hora de Foco!');
         }
+        
+        if (tempoEmSegundos >= 7200 && !conquistas.duasHoras) {
+            novasConquistas.duasHoras = true;
+            alert('Conquista desbloqueada: 2 Horas de Foco!');
+        }
+        
+        if (tempoEmSegundos >= 18000 && !conquistas.cincoHoras) {
+            novasConquistas.cincoHoras = true;
+            alert('Conquista desbloqueada: 5 Horas de Foco!');
+        }
+
+        setConquistas(novasConquistas);
+        await atualizarTempoBackend(tempoCicloEmSegundos, 1, novasConquistas);
     };
 
     useEffect(() => {
@@ -224,9 +220,12 @@ function Pomodoro() {
         setMostrarRanking(false);
     };
 
-    const toggleRanking = () => {
+    const toggleRanking = async () => {
         setMostrarRanking(!mostrarRanking);
         setMostrarFormulario(false);
+        if (!mostrarRanking) {
+            await buscarRanking();
+        }
     };
 
     const toggleLoginCadastro = () => {
@@ -234,6 +233,7 @@ function Pomodoro() {
         setIsCadastro(false);
         setEmail("");
         setSenha("");
+        setNome("");
     };
 
     const handleTempoChange = (e) => {
@@ -251,71 +251,74 @@ function Pomodoro() {
         setMostrarFormulario(false);
     };
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
+        setLoading(true);
         
-        if (email && senha) {
-            const usuarioExistente = usuarios.find(u => u.email === email && u.senha === senha);
+        try {
+            const response = await api.post('/auth/login', { email, senha });
+            const { token: novoToken, usuario } = response.data;
             
-            if (usuarioExistente) {
-                setLoggedInUser(usuarioExistente);
-                localStorage.setItem('user', JSON.stringify(usuarioExistente));
-                alert(`✨ Bem-vindo de volta, ${usuarioExistente.nome}! ✨`);
-                setMostrarLoginCadastro(false);
-                setEmail("");
-                setSenha("");
-            } else {
-                alert("Email ou senha incorretos!");
-            }
-        } else {
-            alert("Preencha todos os campos");
-        }
-    };
-
-    const handleCadastro = (e) => {
-        e.preventDefault();
-        
-        if (email && senha) {
-            if (senha.length < 6) {
-                alert("A senha deve ter pelo menos 6 caracteres");
-                return;
-            }
+            localStorage.setItem('token', novoToken);
+            localStorage.setItem('user', JSON.stringify(usuario));
+            setToken(novoToken);
+            setLoggedInUser(usuario);
+            setCiclosCompletos(usuario.ciclosCompletos);
+            setTempoTotalSegundos(usuario.tempoTotalFoco);
+            setConquistas(usuario.conquistas || conquistas);
             
-            const emailExistente = usuarios.find(u => u.email === email);
-            
-            if (emailExistente) {
-                alert("Este email já está cadastrado! Faça login.");
-                return;
-            }
-            
-            const nomeUsuario = email.split('@')[0];
-            const novoUsuario = {
-                id: Date.now(),
-                nome: nomeUsuario,
-                email: email,
-                senha: senha,
-                dataCadastro: new Date().toLocaleDateString()
-            };
-            
-            setUsuarios(prev => [...prev, novoUsuario]);
-            setLoggedInUser(novoUsuario);
-            localStorage.setItem('user', JSON.stringify(novoUsuario));
-            alert(`Cadastro realizado com sucesso! Bem-vindo, ${nomeUsuario}!`);
+            alert(`Bem-vindo de volta, ${usuario.nome}!`);
             setMostrarLoginCadastro(false);
             setEmail("");
             setSenha("");
-        } else {
-            alert("Preencha todos os campos");
+            await buscarRanking();
+        } catch (error) {
+            alert(error.response?.data?.error || "Erro ao fazer login");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCadastro = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        
+        if (senha.length < 6) {
+            alert("A senha deve ter pelo menos 6 caracteres");
+            setLoading(false);
+            return;
+        }
+        
+        try {
+            const response = await api.post('/auth/register', { nome, email, senha });
+            const { token: novoToken, usuario } = response.data;
+            
+            localStorage.setItem('token', novoToken);
+            localStorage.setItem('user', JSON.stringify(usuario));
+            setToken(novoToken);
+            setLoggedInUser(usuario);
+            
+            alert(`Cadastro realizado com sucesso! Bem-vindo, ${usuario.nome}! 🎉`);
+            setMostrarLoginCadastro(false);
+            setEmail("");
+            setSenha("");
+            setNome("");
+        } catch (error) {
+            alert(error.response?.data?.error || "Erro ao cadastrar");
+        } finally {
+            setLoading(false);
         }
     };
 
     const handleLogout = () => {
         setLoggedInUser(null);
+        localStorage.removeItem('token');
         localStorage.removeItem('user');
-        alert("👋 Você saiu da sua conta!");
+        setToken(null);
+        alert("Você saiu da sua conta!");
     };
 
-    const rankingOrdenado = [...ranking].sort((a, b) => b.tempoSegundos - a.tempoSegundos);
+    const rankingOrdenado = [...ranking].sort((a, b) => b.tempoTotalFoco - a.tempoTotalFoco);
 
     return (
         <div className="div-Pai">
@@ -341,7 +344,7 @@ function Pomodoro() {
                                 <p>Tempo: {Math.floor(tempoTotalSegundos / 60)} min</p>
                             </div>
                             <button className="btn-logout" onClick={handleLogout}>
-                                🚪 Sair
+                                Sair
                             </button>
                         </div>
                     )}
@@ -354,6 +357,19 @@ function Pomodoro() {
                         <div className="form-content">
                             <h3>{isCadastro ? "Criar Conta" : "Entrar"}</h3>
                             <form onSubmit={isCadastro ? handleCadastro : handleLogin}>
+                                {isCadastro && (
+                                    <div className="input-group">
+                                        <label>Nome</label>
+                                        <input
+                                            type="text"
+                                            value={nome}
+                                            onChange={(e) => setNome(e.target.value)}
+                                            placeholder="Digite seu nome"
+                                            className="login-input"
+                                            required
+                                        />
+                                    </div>
+                                )}
                                 <div className="input-group">
                                     <label>Email</label>
                                     <input
@@ -376,8 +392,8 @@ function Pomodoro() {
                                         required
                                     />
                                 </div>
-                                <button type="submit" className="confirmar-btn">
-                                    {isCadastro ? "Cadastrar" : "Entrar"}
+                                <button type="submit" className="confirmar-btn" disabled={loading}>
+                                    {loading ? "Carregando..." : (isCadastro ? "Cadastrar" : "Entrar")}
                                 </button>
                                 <button 
                                     type="button" 
@@ -397,7 +413,7 @@ function Pomodoro() {
                 {mostrarFormulario && (
                     <div className="Borda-Super">
                         <form onSubmit={aplicarTempoPersonalizado} className="form-content">
-                            <h3>⏰ Configurar Timer</h3>
+                            <h3>Configurar Timer</h3>
                             <div className="input-group">
                                 <label>Horas</label>
                                 <select name="horas" value={tempoPersonalizado.horas} onChange={handleTempoChange}>
@@ -438,7 +454,7 @@ function Pomodoro() {
                 {mostrarRanking && (
                     <div className="Borda-Super">
                         <div className="form-content">
-                            <h3>Ranking do Focus</h3>
+                            <h3>Ranking Mundial do Focus</h3>
                             {rankingOrdenado.length === 0 ? (
                                 <p style={{ textAlign: 'center', padding: '20px' }}>
                                     Nenhum usuário no ranking ainda.<br/>
@@ -451,19 +467,21 @@ function Pomodoro() {
                                             <tr style={{ borderBottom: '2px solid #ddd' }}>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Posição</th>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Usuário</th>
+                                                <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
                                                 <th style={{ padding: '10px', textAlign: 'left' }}>Tempo (minutos)</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Data</th>
+                                                <th style={{ padding: '10px', textAlign: 'left' }}>Ciclos</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {rankingOrdenado.map((item, index) => (
-                                                <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
+                                                <tr key={item._id} style={{ borderBottom: '1px solid #eee' }}>
                                                     <td style={{ padding: '10px' }}>
                                                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}º`}
                                                     </td>
-                                                    <td style={{ padding: '10px' }}>{item.usuario}</td>
-                                                    <td style={{ padding: '10px' }}>{Math.floor(item.tempoSegundos / 60)}</td>
-                                                    <td style={{ padding: '10px' }}>{item.data}</td>
+                                                    <td style={{ padding: '10px' }}>{item.nome}</td>
+                                                    <td style={{ padding: '10px' }}>{item.email}</td>
+                                                    <td style={{ padding: '10px' }}>{Math.floor(item.tempoTotalFoco / 60)}</td>
+                                                    <td style={{ padding: '10px' }}>{item.ciclosCompletos}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -489,7 +507,7 @@ function Pomodoro() {
                                     Configurar Timer
                                 </button>
                                 <button className="BotaoListar" onClick={toggleRanking}>
-                                    Ranking
+                                    Ranking Mundial
                                 </button>
                             </div>
                         )}
@@ -499,16 +517,16 @@ function Pomodoro() {
                 {loggedInUser ? (
                     <>
                         <div className="welcome-message">
-                            <h1> Que bom que você está aqui, {loggedInUser.nome}!</h1>
+                            <h1>Que bom que você está aqui, {loggedInUser.nome}!</h1>
                             {ciclosCompletos > 0 && (
-                                <p>🔄 Ciclos completados: {ciclosCompletos}</p>
+                                <p>Ciclos completados: {ciclosCompletos}</p>
                             )}
                             {tempoTotalSegundos > 0 && (
-                                <p>⏱️ Tempo total de foco: {Math.floor(tempoTotalSegundos / 60)} minutos</p>
+                                <p>Tempo total de foco: {Math.floor(tempoTotalSegundos / 60)} minutos</p>
                             )}
                             {(conquistas.primeiroCiclo || conquistas.tresCiclos || conquistas.umaHora || conquistas.duasHoras || conquistas.cincoHoras) && (
                                 <div className="conquistas">
-                                    <h3>🏆 Conquistas Desbloqueadas 🏆</h3>
+                                    <h3>Conquistas Desbloqueadas</h3>
                                     <ul>
                                         {conquistas.primeiroCiclo && <li>Primeiro Ciclo!</li>}
                                         {conquistas.tresCiclos && <li>3 Ciclos Completos!</li>}
@@ -532,11 +550,14 @@ function Pomodoro() {
                     </>
                 ) : (
                     <div className="welcome-message">
-                        <h1> Bem-vindo ao Focus Timer!</h1>
-                        <p>Clique em "Entrar / Cadastrar" no menu lateral para começar</p>
-                        <p> Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
-                        <p> Participe do ranking e veja seu progresso!</p>
+                        <h1>Bem-vindo ao Focus Timer!</h1>
+                        <p>clique em "Entrar / Cadastrar" no menu lateral para começar</p>
+                        <p>Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
+                        <p>Participe do ranking mundial e veja seu progresso!</p>
                         <br/>
+                        <p style={{ fontSize: '0.9rem', opacity: 0.8 }}>
+                            Crie sua conta e comece a focar agora mesmo!
+                        </p>
                     </div>
                 )}
             </div>

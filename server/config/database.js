@@ -1,20 +1,13 @@
-const { Sequelize } = require('sequelize');
+const mongoose = require('mongoose');
 
-const sequelize = new Sequelize(
-    process.env.DB_NAME,
-    process.env.DB_USER,
-    process.env.DB_PASSWORD,
-    
-    {
-        host: process.env.DB_HOST,
-        dialect: 'mysql',
-        logging: false
+const connectDB = async () => {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI);
+        console.log('MongoDB conectado');
+    } catch (error) {
+        console.error('Erro ao conectar:', error);
+        process.exit(1);
     }
-    
-);
+};
 
-sequelize.authenticate()
-    .then(() => console.log('conectado ao MySQL'))
-    .catch(err => console.error('erro ao conectar:', err.message));
-
-module.exports = sequelize;
+module.exports = connectDB;
