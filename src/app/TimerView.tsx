@@ -1,220 +1,169 @@
-import { useState } from 'react'
-import type { Ajustes, FaseId, Preset, Tarefa } from '../lib/types'
-import { FASES } from '../lib/types'
-import { formatarTempo } from '../lib/time'
-import { usePomodoro } from '../hooks/usePomodoro'
-import { Ring } from '../components/Ring'
-import { Dots } from '../components/Dots'
+import type { Preset, Tarefa, FaseId } from '../lib/types'
+import { MODO_SESSAO } from '../lib/types'
+import type { usePomodoro } from '../hooks/usePomodoro'
+import { TimerDial } from '../components/TimerDial'
+import { SessionTabs } from '../components/SessionTabs'
+import { TimerControls } from '../components/TimerControls'
+import { TaskRow } from '../components/TaskRow'
+import { Badge } from '../components/Badge'
 
-interface TimerViewProps {
-  preset: Preset
-  ajustes: Ajustes
-  tarefaAtual: Tarefa | null
-  onFocoConcluido: () => void
-  onRenomearPreset: (nome: string) => void
-  onIrParaFila: () => void
+const NOTAS: Record<FaseId, string> = {
+  foco: 'Uma tarefa, celular virado para baixo. Se te interromperem, a rodada não conta.',
+  pausaCurta: 'Levanta. Olha para algo a mais de seis metros de distância.',
+  pausaLonga: 'Coma, caminhe ou não faça nada. É agora que a leitura assenta.',
 }
 
-const ORDEM_FASES: FaseId[] = ['foco', 'pausaCurta', 'pausaLonga']
+const ROTULO_FASE: Record<FaseId, string> = {
+  foco: 'Foco',
+  pausaCurta: 'Pausa curta',
+  pausaLonga: 'Pausa longa',
+}
+
+interface TimerViewProps {
+  timer: ReturnType<typeof usePomodoro>
+  preset: Preset
+  tarefas: Tarefa[]
+  tarefaAtiva: Tarefa | null
+  onEscolherTarefa: (id: string) => void
+  quieto: boolean
+}
 
 export function TimerView({
+  timer,
   preset,
-  ajustes,
-  tarefaAtual,
-  onFocoConcluido,
-  onRenomearPreset,
-  onIrParaFila,
+  tarefas,
+  tarefaAtiva,
+  onEscolherTarefa,
+  quieto,
 }: TimerViewProps) {
-  const {
-    fase,
-    restante,
-    ativo,
-    progresso,
-    rodadaAtual,
-    totalRodadas,
-    iniciar,
-    pausar,
-    resetar,
-    pular,
-    selecionarFase,
-  } = usePomodoro({
-    preset,
-    som: ajustes.som,
-    notificacoes: ajustes.notificacoes,
-    onFocoConcluido,
-  })
-
-  const [editandoNome, setEditandoNome] = useState(false)
-  const [nomeRascunho, setNomeRascunho] = useState(preset.nome)
-
-  // modo silencioso: a sala escurece assim que a rodada de foco começa
-  const escuro = ajustes.modoSilencioso && ativo && fase === 'foco'
-
-  const confirmarNome = () => {
-    const nome = nomeRascunho.trim()
-    if (nome) onRenomearPreset(nome)
-    setEditandoNome(false)
-  }
+  const painel = quieto
+    ? 'border-white/[0.14] bg-white/[0.045] backdrop-blur-lg'
+    : 'border-gray-200 bg-white shadow-s'
+  const abertas = tarefas.filter((t) => !t.concluida)
 
   return (
-    <div
-      className={`flex min-h-[calc(100vh-3.5rem)] flex-col items-center px-6 py-12 transition-colors duration-700 ${
-        escuro ? 'bg-ink' : 'bg-paper'
-      }`}
-    >
-      {/* seletor de fase */}
-      <div
-        className={`flex gap-1 rounded-full border p-1 transition-all duration-700 ${
-          escuro ? 'border-ink-line opacity-0 hover:opacity-100' : 'border-line bg-card'
-        }`}
+    <div className="grid h-full gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)]">
+      {/* ===== Painel do dial ===== */}
+      <section
+        className={`relative flex min-h-[640px] flex-col items-center justify-center gap-8 overflow-hidden rounded-[32px] border px-8 py-16 transition-colors duration-500 ${painel}`}
       >
-        {ORDEM_FASES.map((f) => (
-          <button
-            key={f}
-            onClick={() => selecionarFase(f)}
-            className={`eyebrow rounded-full px-4 py-2 transition-colors ${
-              fase === f
-                ? escuro ? 'bg-white text-ink' : 'bg-ink text-white'
-                : escuro ? 'text-white/50 hover:text-white' : 'text-mute hover:text-ink'
-            }`}
-          >
-            {FASES[f].label}
-          </button>
-        ))}
-      </div>
-
-      {/* nome da rodada — clique para editar */}
-      <div className="mt-10">
-        {editandoNome ? (
-          <input
-            autoFocus
-            value={nomeRascunho}
-            onChange={(e) => setNomeRascunho(e.target.value)}
-            onBlur={confirmarNome}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') confirmarNome()
-              if (e.key === 'Escape') setEditandoNome(false)
-            }}
-            className={`eyebrow border-b bg-transparent pb-1 text-center outline-none ${
-              escuro ? 'border-white/40 text-white' : 'border-ink/40 text-ink'
-            }`}
-          />
-        ) : (
-          <button
-            onClick={() => {
-              setNomeRascunho(preset.nome)
-              setEditandoNome(true)
-            }}
-            title="Clique no nome para editar"
-            className={`eyebrow border-b border-transparent pb-1 transition-colors ${
-              escuro
-                ? 'text-white/45 hover:border-white/40 hover:text-white'
-                : 'text-mute hover:border-ink/40 hover:text-ink'
-            }`}
-          >
+        <div className="absolute left-8 right-8 top-6 flex items-center justify-between">
+          <div className={`eyebrow ${quieto ? 'text-white/50' : 'text-gray-500'}`}>
             {preset.nome}
-          </button>
-        )}
-      </div>
-
-      {/* o anel */}
-      <div className="mt-8">
-        <Ring
-          size={320}
-          stroke={8}
-          progresso={progresso}
-          trilha={escuro ? 'stroke-white/10' : 'stroke-ink/10'}
-          preenchimento={escuro ? 'stroke-white' : 'stroke-ink'}
-        >
-          <span className={`digits text-7xl font-medium ${escuro ? 'text-white' : 'text-ink'}`}>
-            {formatarTempo(restante)}
-          </span>
-          <span className={`eyebrow mt-3 ${escuro ? 'text-white/40' : 'text-faint'}`}>
-            Rodada {rodadaAtual} de {totalRodadas}
-          </span>
-        </Ring>
-      </div>
-
-      {/* controles */}
-      <div className="mt-10 flex items-center gap-3">
-        {!ativo ? (
-          <button
-            onClick={iniciar}
-            className={`rounded px-8 py-3 text-sm font-semibold transition-colors ${
-              escuro ? 'bg-white text-ink hover:bg-white/85' : 'bg-ink text-white hover:bg-ink/85'
-            }`}
-          >
-            Iniciar
-          </button>
-        ) : (
-          <button
-            onClick={pausar}
-            className={`rounded px-8 py-3 text-sm font-semibold transition-colors ${
-              escuro ? 'bg-white text-ink hover:bg-white/85' : 'bg-ink text-white hover:bg-ink/85'
-            }`}
-          >
-            Pausar
-          </button>
-        )}
-        <button
-          onClick={resetar}
-          className={`rounded border px-6 py-3 text-sm font-medium transition-colors ${
-            escuro
-              ? 'border-white/25 text-white/70 hover:border-white/60 hover:text-white'
-              : 'border-ink/25 text-mute hover:border-ink hover:text-ink'
-          }`}
-        >
-          Resetar
-        </button>
-        <button
-          onClick={pular}
-          className={`rounded border px-6 py-3 text-sm font-medium transition-colors ${
-            escuro
-              ? 'border-white/25 text-white/70 hover:border-white/60 hover:text-white'
-              : 'border-ink/25 text-mute hover:border-ink hover:text-ink'
-          }`}
-        >
-          Pular
-        </button>
-      </div>
-
-      {/* tarefa da rodada */}
-      <div className="mt-12 w-full max-w-md">
-        {tarefaAtual ? (
-          <div
-            className={`flex items-center gap-4 rounded-lg border p-5 transition-colors duration-700 ${
-              escuro ? 'border-ink-line bg-ink-soft' : 'border-line bg-card'
-            }`}
-          >
-            <div className="min-w-0 flex-1">
-              <p className={`eyebrow ${escuro ? 'text-white/40' : 'text-faint'}`}>Agora</p>
-              <p className={`mt-1 truncate font-medium ${escuro ? 'text-white' : 'text-ink'}`}>
-                {tarefaAtual.titulo}
-              </p>
-              {tarefaAtual.materia && (
-                <p className={`text-sm ${escuro ? 'text-white/50' : 'text-mute'}`}>
-                  {tarefaAtual.materia}
-                </p>
-              )}
-            </div>
-            <Dots total={tarefaAtual.estimadas} feitas={tarefaAtual.feitas} escuro={escuro} />
           </div>
-        ) : (
-          <button
-            onClick={onIrParaFila}
-            className={`w-full rounded-lg border border-dashed p-5 text-sm transition-colors ${
-              escuro
-                ? 'border-white/20 text-white/50 hover:border-white/50 hover:text-white'
-                : 'border-ink/20 text-mute hover:border-ink/50 hover:text-ink'
+          <div className="flex gap-1.5" aria-label={`Rodada ${timer.rodadaAtual} de ${timer.totalRodadas}`}>
+            {Array.from({ length: timer.totalRodadas }, (_, i) => {
+              const n = i + 1
+              return (
+                <span
+                  key={n}
+                  className="h-1 w-[22px] rounded-full transition-colors duration-200"
+                  style={{
+                    background:
+                      n < timer.rodadaAtual
+                        ? quieto ? 'var(--color-gray-0)' : 'var(--session-focus)'
+                        : n === timer.rodadaAtual
+                          ? quieto ? 'rgba(255,255,255,.55)' : 'var(--color-violet-300)'
+                          : quieto ? 'rgba(255,255,255,.16)' : 'var(--color-gray-200)',
+                  }}
+                />
+              )
+            })}
+          </div>
+        </div>
+
+        <SessionTabs valor={timer.fase} onChange={timer.selecionarFase} inverso={quieto} />
+
+        <TimerDial
+          restante={timer.restante}
+          total={preset[timer.fase] * 60}
+          modo={MODO_SESSAO[timer.fase]}
+          rodando={timer.ativo}
+          size={310}
+          espessura={13}
+          inverso={quieto}
+          rotulo={`${ROTULO_FASE[timer.fase]} · rodada ${timer.rodadaAtual} de ${timer.totalRodadas}`}
+        />
+
+        <TimerControls
+          rodando={timer.ativo}
+          onToggle={timer.ativo ? timer.pausar : timer.iniciar}
+          onReset={timer.resetar}
+          onSkip={timer.pular}
+          inverso={quieto}
+        />
+
+        <div className="grid max-w-[44ch] gap-2 text-center">
+          <div className={`text-[15px] ${quieto ? 'text-white' : 'text-gray-950'}`}>
+            {tarefaAtiva ? (
+              <>
+                Trabalhando em{' '}
+                <strong className="font-semibold">{tarefaAtiva.titulo}</strong>
+              </>
+            ) : (
+              'Escolha uma tarefa ao lado para amarrar a esta sessão.'
+            )}
+          </div>
+          <div className={`text-xs ${quieto ? 'text-white/70' : 'text-gray-500'}`}>
+            {NOTAS[timer.fase]}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Fila de hoje ===== */}
+      <section
+        className={`flex flex-col gap-6 rounded-[32px] border p-8 transition-colors duration-500 ${painel}`}
+      >
+        <div className="flex items-center justify-between">
+          <h2
+            className={`display text-[19px] font-semibold ${
+              quieto ? 'text-white' : 'text-gray-950'
             }`}
           >
-            Fila vazia — planeje as rodadas antes de sentar
-          </button>
-        )}
-        <p className={`eyebrow mt-6 text-center ${escuro ? 'text-white/25' : 'text-faint'}`}>
-          Se te interromperem, a rodada não conta
-        </p>
-      </div>
+            Fila de hoje
+          </h2>
+          <Badge tom={quieto ? 'glass' : 'accent'}>
+            {abertas.length} na fila
+          </Badge>
+        </div>
+
+        <div className="grid gap-3">
+          {tarefas.length === 0 && (
+            <p className={`text-[13.5px] ${quieto ? 'text-white/70' : 'text-gray-500'}`}>
+              Fila vazia. Monte o bloco de hoje na aba Fila antes de apertar
+              start.
+            </p>
+          )}
+          {tarefas.map((t) => (
+            <TaskRow
+              key={t.id}
+              titulo={t.titulo}
+              materia={t.materia}
+              feitas={t.feitas}
+              estimadas={t.estimadas}
+              concluida={t.concluida}
+              ativa={t.id === tarefaAtiva?.id}
+              inverso={quieto}
+              onSelect={() => onEscolherTarefa(t.id)}
+            />
+          ))}
+        </div>
+
+        <div
+          className={`mt-auto rounded-[22px] p-5 ${
+            quieto ? 'bg-white/[0.06]' : 'bg-gray-100'
+          }`}
+        >
+          <div className={`eyebrow mb-3 ${quieto ? 'text-white/50' : 'text-gray-500'}`}>
+            O método
+          </div>
+          <p className={`text-[13.5px] leading-relaxed ${quieto ? 'text-white/70' : 'text-gray-500'}`}>
+            {preset.foco} minutos de foco, {preset.pausaCurta} de pausa. Depois
+            de {preset.rodadas} rodadas, tire {preset.pausaLonga}. Uma tarefa
+            por rodada.
+          </p>
+        </div>
+      </section>
     </div>
   )
 }
