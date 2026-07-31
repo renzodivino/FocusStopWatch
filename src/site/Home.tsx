@@ -233,10 +233,10 @@ function BeforeAfter() {
 
 /* ---- Página ---- */
 const FEATURES = [
-  { index: '01', title: 'O anel', description: 'Um círculo, um número. Nada mais se mexe enquanto você trabalha.' },
-  { index: '02', title: 'Fila de estudo', description: 'Estime cada tarefa em rodadas antes de começar.' },
-  { index: '03', title: 'Quadro de constância', description: 'Doze semanas de prova de que você apareceu.' },
-  { index: '04', title: 'Modo silencioso', description: 'A sala escurece assim que a rodada começa.' },
+  { index: '01', title: 'O anel', description: 'Um círculo, um número. Nada mais se mexe enquanto você trabalha.', image: '/photos/anel.jpg' },
+  { index: '02', title: 'Fila de estudo', description: 'Estime cada tarefa em rodadas antes de começar.', image: '/photos/fila.jpg' },
+  { index: '03', title: 'Quadro de constância', description: 'Doze semanas de prova de que você apareceu.', image: '/photos/constancia.jpg' },
+  { index: '04', title: 'Modo silencioso', description: 'A sala escurece assim que a rodada começa.', image: '/photos/silencioso.jpg' },
 ]
 
 const DAYS = Array.from({ length: 84 }, (_, i) => ({
@@ -311,7 +311,7 @@ export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {feats.map((s) => (
             <a key={s.title} href="#" className="group block text-inherit no-underline" onClick={(e) => e.preventDefault()}>
-              <Photo alt="Foto" ratio="1 / 1" />
+              <Photo src={s.image} alt={s.title} ratio="1 / 1" zoom />
               <h3 className="display mt-4 text-[19px] font-semibold leading-[1.28] tracking-tight text-gray-950 underline-offset-[3px] group-hover:underline">
                 {s.index} · {s.title}
               </h3>

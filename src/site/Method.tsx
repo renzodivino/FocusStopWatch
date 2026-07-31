@@ -85,7 +85,7 @@ export function Method({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
       <Section>
         <div className="relative overflow-hidden rounded-[32px]">
-          <Photo placeholder="corner" tom="accent" ratio="21 / 8" alt="Library study desk" overlay="full" radius="32px" />
+          <Photo src="/photos/metodo.jpg" tom="accent" ratio="21 / 8" alt="Library study desk" overlay="full" radius="32px" />
           <GlassPanel
             tom="light"
             className="absolute bottom-10 left-10 right-10 flex flex-wrap items-center justify-between gap-8"

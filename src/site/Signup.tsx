@@ -85,7 +85,7 @@ export function Signup() {
 
         <div className="relative min-h-[480px] overflow-hidden rounded-[22px]">
           <Photo
-            placeholder="corner"
+            src="/photos/signup.jpg"
             tom="accent"
             alt="Study desk at night"
             overlay="full"
