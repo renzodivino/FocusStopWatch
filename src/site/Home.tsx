@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Pagina } from './SiteShell'
 import { Section } from './Section'
 import { SectionHeading } from '../components/SectionHeading'
 import { Card } from '../components/Card'
-import { TimerDial } from '../components/TimerDial'
 import { StreakGrid } from '../components/StreakGrid'
 import { TaskRow } from '../components/TaskRow'
 import { PresetCard } from '../components/PresetCard'
@@ -63,63 +62,31 @@ function ReasonCard({ tag, title, body, accent }: (typeof REASONS)[number]) {
   )
 }
 
-/* ---- Bloco 2: dial ao vivo no hero ---- */
-function LiveDial({ size = 300 }: { size?: number }) {
-  const [r, setR] = useState(1500)
-  useEffect(() => {
-    const id = setInterval(() => setR((x) => (x > 0 ? x - 1 : 1500)), 1000)
-    return () => clearInterval(id)
-  }, [])
-  const thickness = 11
-  const c = size / 2
-  const hourLen = size * 0.17
-  const minLen = size * 0.29
+/* ---- Bloco 2: o anel do hero, como no PDF — estático, só o círculo e o número ---- */
+function HeroDial({ size = 300 }: { size?: number }) {
+  const stroke = 6
+  const r = (size - stroke) / 2
   return (
     <div className="relative" style={{ width: size, height: size }}>
-      <TimerDial
-        restante={r}
-        total={1500}
-        modo="focus"
-        rodando
-        size={size}
-        espessura={thickness}
-        inverso
-        rotulo="Primeira rodada"
-      />
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-      >
-        {Array.from({ length: 12 }, (_, i) => {
-          const a = ((i * 30 - 90) * Math.PI) / 180
-          const r1 = c - thickness * 2.4
-          const r2 = r1 - (i % 3 === 0 ? 10 : 5)
-          return (
-            <line
-              key={i}
-              x1={c + r1 * Math.cos(a)}
-              y1={c + r1 * Math.sin(a)}
-              x2={c + r2 * Math.cos(a)}
-              y2={c + r2 * Math.sin(a)}
-              stroke="rgba(255,255,255,.28)"
-              strokeWidth={i % 3 === 0 ? 2 : 1}
-              strokeLinecap="round"
-            />
-          )
-        })}
-        <g className="hand-hour" style={{ transformOrigin: `${c}px ${c}px` }}>
-          <line x1={c} y1={c + hourLen * 0.22} x2={c} y2={c - hourLen}
-            stroke="rgba(255,255,255,.85)" strokeWidth={4.5} strokeLinecap="round" />
-        </g>
-        <g className="hand-min" style={{ transformOrigin: `${c}px ${c}px` }}>
-          <line x1={c} y1={c + minLen * 0.2} x2={c} y2={c - minLen}
-            stroke="rgba(255,255,255,.6)" strokeWidth={2.5} strokeLinecap="round" />
-        </g>
-        <circle cx={c} cy={c} r={4} fill="#fff" />
+      <svg width={size} height={size} aria-hidden="true" className="block">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="#fff"
+          strokeWidth={stroke}
+        />
       </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+        <span className="eyebrow text-white/70">Primeira rodada</span>
+        <span
+          className="digits font-medium text-white"
+          style={{ fontSize: Math.round(size * 0.24), lineHeight: 1 }}
+        >
+          25:00
+        </span>
+      </div>
     </div>
   )
 }
@@ -147,19 +114,25 @@ function CenteredHero({ setPagina }: { setPagina: (p: Pagina) => void }) {
             dá um nome a ela e deixa o anel discutir com a sua atenção.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Botao variante="glass" tamanho="lg" seta onClick={() => setPagina('Get started')}>
+            <button
+              onClick={() => setPagina('Get started')}
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-gray-950 transition-colors duration-150 hover:bg-white/85 active:scale-[0.985]"
+            >
               Começar uma rodada
-            </Botao>
-            <Botao variante="glass" tamanho="lg" onClick={() => setPagina('Method')}>
-              Como o método funciona
-            </Botao>
+            </button>
+            <button
+              onClick={() => setPagina('Method')}
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-6 text-[15px] font-medium text-white transition-colors duration-150 hover:border-white/60 active:scale-[0.985]"
+            >
+              Como o método funciona ↗
+            </button>
           </div>
           <p className="mx-auto mt-10 max-w-[52ch] text-[15px] text-white/70">
             Nada para configurar: 25 de foco, 10 de pausa, 15 depois de quatro
             rodadas. O clássico já vem pronto.
           </p>
         </div>
-        <LiveDial />
+        <HeroDial />
       </div>
     </section>
   )
