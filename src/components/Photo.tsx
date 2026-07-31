@@ -1,25 +1,29 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 interface PhotoProps {
+  src?: string
   alt?: string
   ratio?: string
   radius?: string
   tom?: 'neutral' | 'accent'
   overlay?: 'none' | 'bottom' | 'full'
   placeholder?: 'center' | 'corner' | 'none'
+  zoom?: boolean
   className?: string
   style?: CSSProperties
   children?: ReactNode
 }
 
-/** Poço de imagem com placeholder — o design system não embarca fotografia. */
+/** Poço de imagem com placeholder quando não há foto. */
 export function Photo({
+  src,
   alt = '',
   ratio = '4 / 3',
   radius = '16px',
   tom = 'neutral',
   overlay = 'none',
   placeholder = 'center',
+  zoom = false,
   className = '',
   style,
   children,
@@ -36,7 +40,15 @@ export function Photo({
         ...style,
       }}
     >
-      {placeholder === 'corner' ? (
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          className={`absolute inset-0 h-full w-full object-cover ${
+            zoom ? 'transition-transform duration-[420ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]' : ''
+          }`}
+        />
+      ) : placeholder === 'corner' ? (
         <span className="pointer-events-none absolute bottom-3 left-3.5 max-w-[calc(100%-28px)] text-xs uppercase tracking-[0.04em] text-white/55">
           {alt || 'Image'}
         </span>
