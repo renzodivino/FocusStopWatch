@@ -1,0 +1,40 @@
+export type FaseId = 'foco' | 'pausaCurta' | 'pausaLonga'
+
+export interface Preset {
+  id: string
+  nome: string
+  classico?: boolean
+  foco: number
+  pausaCurta: number
+  pausaLonga: number
+  rodadas: number
+}
+
+export interface Tarefa {
+  id: string
+  titulo: string
+  materia: string
+  estimadas: number
+  feitas: number
+  concluida: boolean
+}
+
+export interface Ajustes {
+  som: boolean
+  notificacoes: boolean
+  modoSilencioso: boolean
+}
+
+export interface FocusState {
+  presets: Preset[]
+  presetAtivoId: string
+  tarefas: Tarefa[]
+  historico: Record<string, number>
+  ajustes: Ajustes
+}
+
+export const FASES: Record<FaseId, { label: string }> = {
+  foco: { label: 'Foco' },
+  pausaCurta: { label: 'Pausa curta' },
+  pausaLonga: { label: 'Pausa longa' },
+}
