@@ -18,10 +18,13 @@ export const ESTADO_INICIAL: FocusState = {
   presetAtivoId: 'classico',
   tarefas: [],
   historico: {},
+  historicoMin: {},
   ajustes: {
     som: true,
     notificacoes: true,
     modoSilencioso: true,
+    autoIniciar: true,
+    metaDiaria: 8,
   },
 }
 
@@ -34,6 +37,7 @@ export function carregarEstado(): FocusState {
       ...ESTADO_INICIAL,
       ...salvo,
       ajustes: { ...ESTADO_INICIAL.ajustes, ...salvo.ajustes },
+      historicoMin: salvo.historicoMin ?? {},
       presets: salvo.presets?.length ? salvo.presets : ESTADO_INICIAL.presets,
     }
   } catch {
@@ -81,4 +85,25 @@ export function gradeConstancia(
     celulas.push({ data: iso, rodadas: historico[iso] ?? 0 })
   }
   return celulas
+}
+
+/** Últimos 7 dias (terminando hoje) com rótulo curto do dia da semana. */
+export function ultimaSemana(
+  historico: Record<string, number>,
+): { dia: string; rodadas: number }[] {
+  const rotulos = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+  const dias: { dia: string; rodadas: number }[] = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    dias.push({ dia: rotulos[d.getDay()], rodadas: historico[hojeISO(d)] ?? 0 })
+  }
+  return dias
+}
+
+export function formatarHoras(totalMin: number): string {
+  const h = Math.floor(totalMin / 60)
+  const m = totalMin % 60
+  if (h === 0) return `${m}m`
+  return `${h}h ${m.toString().padStart(2, '0')}m`
 }

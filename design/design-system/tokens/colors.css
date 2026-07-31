@@ -1,0 +1,25 @@
+:root{
+/* Neutral ramp — the spine of the system */
+--gray-0:#ffffff;--gray-25:#fbfbfa;--gray-50:#f5f5f4;--gray-100:#ededeb;--gray-200:#e0e0dd;--gray-300:#c8c8c4;--gray-400:#a1a19c;--gray-500:#7b7b76;--gray-600:#575753;--gray-700:#3a3a37;--gray-800:#232322;--gray-900:#141414;--gray-950:#0b0b0a;
+/* Accent — muted violet, the brand's only chromatic colour */
+--violet-50:#f3f1f8;--violet-100:#e4dff1;--violet-300:#b4a7d6;--violet-500:#8b78bd;--violet-600:#6f5aa3;--violet-700:#584782;--violet-900:#312753;
+/* Warm secondary — used sparingly for numbered markers and highlights */
+--sand-100:#f0e9df;--sand-300:#d8c6ad;--sand-500:#b08f63;
+/* Semantic */
+--red-500:#b4442f;--amber-500:#c98a1e;--green-500:#3d8b4f;--blue-500:#2f6ba8;
+
+/* --- Semantic aliases --- */
+--bg-page:var(--gray-25);--bg-subtle:var(--gray-50);--bg-inverse:var(--gray-950);
+--surface-card:var(--gray-0);--surface-sunken:var(--gray-100);--surface-inverse:var(--gray-900);
+--surface-glass:rgba(255,255,255,.14);--surface-glass-strong:rgba(255,255,255,.72);--surface-glass-dark:rgba(11,11,10,.42);
+--text-strong:var(--gray-950);--text-body:var(--gray-700);--text-muted:var(--gray-500);--text-faint:var(--gray-400);--text-inverse:var(--gray-0);--text-inverse-muted:rgba(255,255,255,.72);--text-accent:var(--violet-600);
+--border-hairline:var(--gray-200);--border-strong:var(--gray-300);--border-glass:rgba(255,255,255,.30);--border-inverse:rgba(255,255,255,.14);
+--action-primary:var(--gray-950);--action-primary-hover:var(--gray-800);--action-accent:var(--violet-600);--action-accent-hover:var(--violet-700);
+--focus-ring:var(--violet-500);
+--status-error:var(--red-500);
+/* Pomodoro session modes — mode colour is the ONLY chroma shift allowed in the app */
+--session-focus:var(--violet-600);--session-focus-soft:var(--violet-50);
+--session-short:var(--gray-600);--session-short-soft:var(--gray-100);
+--session-long:var(--gray-950);--session-long-soft:var(--gray-100);
+--dial-track:var(--gray-200);--dial-track-inverse:rgba(255,255,255,.16);--status-warning:var(--amber-500);--status-success:var(--green-500);--status-info:var(--blue-500);
+}

@@ -1,0 +1,9 @@
+:root{
+--shadow-hairline:0 0 0 1px var(--border-hairline);
+--shadow-xs:0 1px 2px rgba(11,11,10,.05);
+--shadow-s:0 2px 6px rgba(11,11,10,.06),0 1px 2px rgba(11,11,10,.04);
+--shadow-m:0 8px 24px rgba(11,11,10,.08),0 2px 6px rgba(11,11,10,.04);
+--shadow-l:0 20px 48px rgba(11,11,10,.12),0 4px 12px rgba(11,11,10,.06);
+--shadow-shell:0 32px 80px rgba(11,11,10,.28);
+--shadow-glass:inset 0 1px 0 rgba(255,255,255,.35),0 12px 32px rgba(11,11,10,.18);
+}

@@ -1,6 +1,12 @@
-import { Ring } from '../components/Ring'
-import { Heatmap } from '../components/Heatmap'
-import { Dots } from '../components/Dots'
+import { useEffect, useState } from 'react'
+import { TimerDial } from '../components/TimerDial'
+import { StreakGrid } from '../components/StreakGrid'
+import { TaskRow } from '../components/TaskRow'
+import { PresetCard } from '../components/PresetCard'
+import { StepList } from '../components/StepList'
+import { Botao, IconeBotao } from '../components/Button'
+import { Badge } from '../components/Badge'
+import { Stat } from '../components/Stat'
 
 interface LandingProps {
   onComecar: () => void
@@ -13,37 +19,42 @@ const NAV = [
   { label: 'Registro', href: '#registro' },
 ]
 
-const MOTIVOS = [
+type Accent = 'focus' | 'short' | 'long'
+
+const MOTIVOS: { tag: string; titulo: string; texto: string; accent: Accent }[] = [
   {
     tag: 'Certeza',
     titulo: 'Você sabe exatamente o que vai fazer',
     texto:
-      'Antes de começar, o bloco inteiro está na fila: quantas rodadas, quanto de foco, quanto de descanso. Nada de decidir no meio do caminho.',
+      'Antes de começar, o bloco inteiro está na tela: quantas rodadas, quanto tempo de foco, quanto de descanso. Nada de decidir no meio do caminho.',
+    accent: 'focus',
   },
   {
     tag: 'Conforto',
     titulo: 'A tela trabalha a favor dos seus olhos',
     texto:
-      'Durante a rodada a sala escurece: sobra um círculo, um número e mais nada. Horas de leitura sem uma tela gritando de volta.',
+      'Durante o foco a sala escurece, notificações somem e só o anel continua se movendo. Três horas de estudo não deveriam custar uma dor de cabeça.',
+    accent: 'long',
   },
   {
-    tag: 'Atrito',
+    tag: 'Acesso',
     titulo: 'Abre e começa. Sem configurar nada.',
     texto:
-      'O método clássico já vem pronto: 25 de foco, 10 de pausa, 15 depois de quatro rodadas. O primeiro start está a um clique.',
+      'O método clássico já vem pronto. Sem cadastro para testar, sem tutorial de dez telas, sem plano grátis com contagem regressiva.',
+    accent: 'short',
   },
 ]
 
-const PRESETS_DEMO = [
-  { tag: 'Clássico', nome: 'Primeira rodada', linhas: ['25 min foco', '10 min pausa', '15 min longa'], ativo: true },
-  { tag: 'Seu preset', nome: 'Véspera de prova', linhas: ['35 min foco', '5 min pausa', '20 min longa'], ativo: false },
-  { tag: 'Seu preset', nome: 'Leitura pesada', linhas: ['45 min foco', '15 min pausa', '25 min longa'], ativo: false },
-]
+const ACCENTS: Record<Accent, { pill: string; barra: string }> = {
+  focus: { pill: 'bg-violet-50 text-violet-700', barra: 'var(--session-focus)' },
+  short: { pill: 'bg-gray-100 text-gray-700', barra: 'var(--session-short)' },
+  long: { pill: 'bg-gray-950 text-white', barra: 'var(--session-long)' },
+}
 
-const FILA_DEMO = [
-  { titulo: 'Ler Cap. 4 — Cinética', materia: 'Físico-Química', estimadas: 5, feitas: 2 },
-  { titulo: 'Lista 7', materia: 'Álgebra Linear', estimadas: 3, feitas: 1 },
-  { titulo: 'Relatório do lab', materia: 'Bioquímica', estimadas: 2, feitas: 0 },
+const SEED_PRESETS = [
+  { id: 1, nome: 'Primeira rodada', foco: 25, pausa: 10, longa: 15, rodadas: 4, dono: 'Clássico' },
+  { id: 2, nome: 'Véspera de prova', foco: 50, pausa: 10, longa: 30, rodadas: 3, dono: 'Seu preset' },
+  { id: 3, nome: 'Leitura pesada', foco: 45, pausa: 15, longa: 25, rodadas: 2, dono: 'Seu preset' },
 ]
 
 const SEM_FOCUS = [
@@ -60,439 +71,452 @@ const COM_FOCUS = [
   'O quadro de constância mostra o mês inteiro',
 ]
 
+const FEATURES = [
+  { indice: '01', titulo: 'O anel', texto: 'Um círculo, um número. Nada mais se mexe enquanto você trabalha.' },
+  { indice: '02', titulo: 'Fila de estudo', texto: 'Estime cada tarefa em rodadas antes de começar.' },
+  { indice: '03', titulo: 'Quadro de constância', texto: 'Doze semanas de prova de que você apareceu.' },
+  { indice: '04', titulo: 'Modo silencioso', texto: 'A sala escurece assim que a rodada começa.' },
+]
+
 const PASSOS = [
-  {
-    numero: '01',
-    titulo: 'Escolha uma tarefa',
-    texto: 'Uma por rodada. O resto espera na fila.',
-  },
-  {
-    numero: '02',
-    titulo: 'Trabalhe 25 minutos',
-    texto: 'Se te interromperem, a rodada não conta. É a regra inteira.',
-  },
-  {
-    numero: '03',
-    titulo: 'Tire a pausa que você ganhou',
-    texto: 'Dez minutos fora, quinze depois de quatro rodadas.',
-  },
+  { titulo: 'Escolha uma tarefa', descricao: 'Uma por rodada. O resto espera na fila.' },
+  { titulo: 'Trabalhe 25 minutos', descricao: 'Se te interromperem, a rodada não conta. É a regra inteira.' },
+  { titulo: 'Tire a pausa que você ganhou', descricao: 'Dez minutos fora, trinta depois de quatro rodadas.' },
 ]
 
 // padrão determinístico só para a vitrine da landing
-function demoConstancia(): { data: string; rodadas: number }[] {
-  const celulas: { data: string; rodadas: number }[] = []
-  for (let i = 0; i < 84; i++) {
-    const semente = (i * 37 + 11) % 17
-    const fimDeSemana = i % 7 === 0 || i % 7 === 6
-    let rodadas = 0
-    if (semente > 12) rodadas = 5
-    else if (semente > 9) rodadas = 3
-    else if (semente > 6) rodadas = 2
-    else if (semente > 3) rodadas = 1
-    if (fimDeSemana && semente < 11) rodadas = 0
-    celulas.push({ data: `demo-${i}`, rodadas })
-  }
-  return celulas
+const DIAS_DEMO = Array.from({ length: 84 }, (_, i) => ({
+  data: `demo-${i}`,
+  rodadas: [0, 2, 4, 6, 3, 8, 0, 5, 1, 7, 4, 0][i % 12],
+}))
+
+/** Dial vivo do hero: conta 25:00 em loop, com ponteiros decorativos por trás. */
+function LiveDial({ size = 300 }: { size?: number }) {
+  const [restante, setRestante] = useState(1500)
+  useEffect(() => {
+    const id = setInterval(() => setRestante((r) => (r > 0 ? r - 1 : 1500)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const espessura = 11
+  const c = size / 2
+  const compHora = size * 0.17
+  const compMin = size * 0.29
+
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <TimerDial
+        restante={restante}
+        total={1500}
+        modo="focus"
+        rodando
+        size={size}
+        espessura={espessura}
+        inverso
+        rotulo="Primeira rodada"
+      />
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = ((i * 30 - 90) * Math.PI) / 180
+          const r1 = c - espessura * 2.4
+          const r2 = r1 - (i % 3 === 0 ? 10 : 5)
+          return (
+            <line
+              key={i}
+              x1={c + r1 * Math.cos(a)}
+              y1={c + r1 * Math.sin(a)}
+              x2={c + r2 * Math.cos(a)}
+              y2={c + r2 * Math.sin(a)}
+              stroke="rgba(255,255,255,.28)"
+              strokeWidth={i % 3 === 0 ? 2 : 1}
+              strokeLinecap="round"
+            />
+          )
+        })}
+        <g className="hand-hour" style={{ transformOrigin: `${c}px ${c}px` }}>
+          <line x1={c} y1={c + compHora * 0.22} x2={c} y2={c - compHora}
+            stroke="rgba(255,255,255,.85)" strokeWidth={4.5} strokeLinecap="round" />
+        </g>
+        <g className="hand-min" style={{ transformOrigin: `${c}px ${c}px` }}>
+          <line x1={c} y1={c + compMin * 0.2} x2={c} y2={c - compMin}
+            stroke="rgba(255,255,255,.6)" strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+        <circle cx={c} cy={c} r={4} fill="#fff" />
+      </svg>
+    </div>
+  )
 }
 
-function BotaoPrimario({ children, onClick, claro = false }: { children: string; onClick?: () => void; claro?: boolean }) {
+function SectionHeading({
+  eyebrow,
+  titulo,
+  descricao,
+  inverso = false,
+}: {
+  eyebrow?: string
+  titulo: string
+  descricao?: string
+  inverso?: boolean
+}) {
   return (
-    <button
-      onClick={onClick}
-      className={
-        claro
-          ? 'rounded bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white/85'
-          : 'rounded bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink/85'
-      }
-    >
-      {children}
-    </button>
+    <div className="mx-auto max-w-[760px] text-center">
+      {eyebrow && (
+        <p className={`eyebrow ${inverso ? 'text-white/50' : 'text-gray-500'}`}>{eyebrow}</p>
+      )}
+      <h2
+        className={`display mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-[40px] sm:leading-[1.18] ${
+          inverso ? 'text-white' : 'text-gray-950'
+        }`}
+      >
+        {titulo}
+      </h2>
+      {descricao && (
+        <p
+          className={`mx-auto mt-4 max-w-[56ch] text-pretty leading-relaxed ${
+            inverso ? 'text-white/70' : 'text-gray-500'
+          }`}
+        >
+          {descricao}
+        </p>
+      )}
+    </div>
   )
 }
 
 export function Landing({ onComecar }: LandingProps) {
+  const [presets, setPresets] = useState(SEED_PRESETS)
+  const [selecionado, setSelecionado] = useState(1)
+  const [slide, setSlide] = useState(0)
+
+  const escolhido = presets.find((p) => p.id === selecionado) ?? presets[0]
+  const features = FEATURES.slice(slide).concat(FEATURES.slice(0, slide))
+
   return (
-    <div id="inicio" className="bg-paper text-ink">
-      {/* ===== Nav ===== */}
-      <header className="sticky top-0 z-40 border-b border-ink-line bg-ink">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <a href="#inicio" className="text-lg font-bold tracking-tight text-white">
-            focus
+    <div id="inicio" className="min-h-screen bg-gray-25 p-4">
+      {/* ===== Nav pill de vidro ===== */}
+      <div className="sticky top-4 z-40">
+        <header className="flex items-center justify-between rounded-full border border-white/[0.14] bg-gray-950/[0.42] px-3 py-2 backdrop-blur-lg">
+          <a href="#inicio" className="flex items-center gap-2.5 pl-3">
+            <span
+              className="h-[22px] w-[22px] -rotate-45 rounded-full border-[3px] border-white"
+              style={{ borderTopColor: 'transparent' }}
+            />
+            <span className="display text-[17px] font-semibold tracking-tight text-white">focus</span>
           </a>
-          <nav className="hidden items-center gap-7 md:flex">
+          <nav className="hidden items-center gap-1 md:flex">
             {NAV.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-sm text-white/60 transition-colors hover:text-white"
+                className="rounded-full px-4 py-2 text-[13.5px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
               >
                 {item.label}
               </a>
             ))}
           </nav>
-          <button
-            onClick={onComecar}
-            className="rounded-full border border-white/30 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
-          >
+          <Botao variante="glass" tamanho="sm" seta onClick={onComecar}>
             Começar a estudar
-          </button>
-        </div>
-      </header>
+          </Botao>
+        </header>
+      </div>
 
-      {/* ===== Hero ===== */}
-      <section className="bg-ink px-6 pb-24 pt-20 text-white">
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-            Vinte e cinco minutos são suficientes para começar.
-          </h1>
-          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-ink-mute sm:text-lg">
-            Focus é um cronômetro Pomodoro para estudantes. Você monta a rodada,
-            dá um nome a ela e deixa o anel discutir com a sua atenção.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <BotaoPrimario claro onClick={onComecar}>Começar uma rodada</BotaoPrimario>
-            <a
-              href="#metodo"
-              className="rounded border border-white/25 px-6 py-3 text-sm font-medium text-white transition-colors hover:border-white/60"
-            >
-              Como o método funciona ↗
-            </a>
+      <div className="mx-auto max-w-[1180px]">
+        {/* ===== Hero ===== */}
+        <section className="relative -mt-14 overflow-hidden rounded-[32px] bg-gray-950 text-white">
+          <span
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(58% 46% at 50% 30%, rgba(255,255,255,.09), rgba(255,255,255,0) 72%)',
+            }}
+          />
+          <div className="relative flex flex-col items-center gap-16 px-7 pb-20 pt-36 sm:px-12">
+            <div className="mx-auto max-w-[860px] text-center">
+              <h1
+                className="display mx-auto text-balance font-medium text-white"
+                style={{ fontSize: 'clamp(48px, 5.6vw, 80px)', lineHeight: 1.06 }}
+              >
+                Vinte e cinco minutos são suficientes para começar.
+              </h1>
+              <p className="mx-auto mt-5 max-w-[56ch] text-pretty text-[17px] leading-relaxed text-white/70">
+                Focus é um cronômetro Pomodoro para estudantes. Você monta a
+                rodada, dá um nome a ela e deixa o anel discutir com a sua
+                atenção.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Botao variante="glass" tamanho="lg" seta onClick={onComecar}>
+                  Começar uma rodada
+                </Botao>
+                <Botao
+                  variante="glass"
+                  tamanho="lg"
+                  onClick={() => document.getElementById('metodo')?.scrollIntoView()}
+                >
+                  Como o método funciona
+                </Botao>
+              </div>
+              <p className="mx-auto mt-10 max-w-[52ch] text-[15px] text-white/70">
+                Nada para configurar: 25 de foco, 10 de pausa, 15 depois de
+                quatro rodadas. O clássico já vem pronto.
+              </p>
+            </div>
+            <LiveDial />
           </div>
-          <p className="eyebrow mt-8 max-w-md text-white/40">
-            Nada para configurar: 25 de foco, 10 de pausa, 15 depois de quatro
-            rodadas. O clássico já vem pronto.
-          </p>
-          <div className="mt-14">
-            <Ring
-              size={300}
-              stroke={8}
-              progresso={1}
-              trilha="stroke-white/10"
-              preenchimento="stroke-white"
-            >
-              <span className="eyebrow text-white/45">Primeira rodada</span>
-              <span className="digits mt-2 text-6xl font-medium text-white sm:text-7xl">
-                25:00
-              </span>
-            </Ring>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== Motivos ===== */}
-      <section className="px-6 py-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow text-mute">Por que isso</p>
-            <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              Três motivos, nenhum deles sobre produtividade.
-            </h2>
-            <p className="mt-4 text-pretty leading-relaxed text-mute">
-              Focus não promete que você vai estudar mais. Promete que você vai
-              saber o que está fazendo enquanto estuda.
-            </p>
-          </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {/* ===== Motivos ===== */}
+        <section className="py-24">
+          <SectionHeading
+            eyebrow="Por que usar"
+            titulo="Três motivos, nenhum deles sobre produtividade."
+            descricao="Focus não promete que você vai estudar mais. Promete que você vai saber o que está fazendo enquanto estuda."
+          />
+          <div className="mt-8 grid gap-3.5 md:grid-cols-3">
             {MOTIVOS.map((m) => (
-              <article key={m.tag} className="rounded-lg border border-line bg-card p-7">
-                <span className="eyebrow inline-block rounded-full border border-line px-3 py-1 text-mute">
+              <article
+                key={m.tag}
+                className="flex flex-col rounded-[22px] border border-gray-200 bg-white p-8 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-m"
+              >
+                <span
+                  className={`inline-flex h-7 items-center self-start rounded-full px-3 text-xs font-medium ${ACCENTS[m.accent].pill}`}
+                >
                   {m.tag}
                 </span>
-                <h3 className="mt-5 text-lg font-semibold leading-snug">{m.titulo}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-mute">{m.texto}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Presets ===== */}
-      <section id="metodo" className="border-t border-line bg-card px-6 py-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow text-mute">Você no controle</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-              Dê nome ao seu tempo.
-            </h2>
-            <p className="mt-4 text-pretty leading-relaxed text-mute">
-              Monte o bloco, batize a rodada e salve. Na próxima vez você não
-              decide nada — só aperta start.
-            </p>
-          </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {PRESETS_DEMO.map((p) => (
-              <article
-                key={p.nome}
-                className={`rounded-lg border p-7 ${
-                  p.ativo ? 'border-ink bg-paper' : 'border-line bg-paper/50'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="eyebrow text-mute">{p.tag}</span>
-                  {p.ativo && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-                </div>
-                <h3 className="mt-4 text-lg font-semibold">{p.nome}</h3>
-                <ul className="digits mt-5 space-y-2 text-sm text-mute">
-                  {p.linhas.map((linha) => (
-                    <li key={linha} className="border-t border-line pt-2 first:border-t-0 first:pt-0">
-                      {linha}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-          <p className="digits mt-8 border-t border-line pt-5 text-center text-sm text-mute">
-            <span className="eyebrow mr-3 text-faint">Selecionado</span>
-            Primeira rodada — 4 rodadas de 25 min, 10 min de descanso, 15 min no
-            fim. Clique no nome para editar.
-          </p>
-        </div>
-      </section>
-
-      {/* ===== Fila ===== */}
-      <section className="px-6 py-24">
-        <div className="mx-auto max-w-3xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow text-mute">Uma tarefa por rodada</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-              A fila decide por você.
-            </h2>
-            <p className="mt-4 text-pretty leading-relaxed text-mute">
-              Você estima cada tarefa em rodadas antes de sentar. Durante o foco
-              não existe escolha a fazer — a próxima já está no topo da lista.
-            </p>
-          </div>
-          <div className="mt-12 divide-y divide-line rounded-lg border border-line bg-card">
-            {FILA_DEMO.map((t, i) => (
-              <div key={t.titulo} className={`flex items-center gap-5 p-5 ${i > 0 ? 'opacity-60' : ''}`}>
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 0 ? 'bg-ink' : 'border border-ink/30'}`} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{t.titulo}</p>
-                  <p className="text-sm text-mute">{t.materia}</p>
-                </div>
-                <Dots total={t.estimadas} feitas={t.feitas} />
-                <span className="digits w-10 text-right text-sm text-mute">
-                  {t.feitas}/{t.estimadas}
+                <h3 className="display mt-6 text-pretty text-[19px] font-semibold leading-snug text-gray-950">
+                  {m.titulo}
+                </h3>
+                <p className="mt-3 flex-1 text-pretty text-[15px] leading-relaxed text-gray-500">
+                  {m.texto}
+                </p>
+                <span className="mt-8 block">
+                  <span
+                    className="block h-1 w-14 rounded-full"
+                    style={{ background: ACCENTS[m.accent].barra }}
+                  />
                 </span>
-              </div>
+              </article>
             ))}
           </div>
-          <div className="mt-8 text-center">
-            <a
-              href="#dentro"
-              className="inline-block rounded border border-ink/25 px-6 py-3 text-sm font-medium transition-colors hover:border-ink"
+        </section>
+
+        {/* ===== Presets ===== */}
+        <section id="metodo" className="rounded-[32px] bg-gray-50 px-7 py-16 sm:px-12">
+          <SectionHeading
+            eyebrow="Você no controle"
+            titulo="Dê nome ao seu tempo."
+            descricao="Monte o bloco, batize a rodada e salve. Na próxima vez você não decide nada — só aperta start."
+          />
+          <div className="mt-8 grid gap-3.5 md:grid-cols-3">
+            {presets.map((p) => (
+              <PresetCard
+                key={p.id}
+                nome={p.nome}
+                dono={p.dono}
+                foco={p.foco}
+                pausa={p.pausa}
+                longa={p.longa}
+                rodadas={p.rodadas}
+                selecionado={p.id === selecionado}
+                editavel={p.id !== 1}
+                onSelect={() => setSelecionado(p.id)}
+                onRename={(nome) =>
+                  setPresets((ps) => ps.map((x) => (x.id === p.id ? { ...x, nome } : x)))
+                }
+              />
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Badge tom="accent">Selecionado</Badge>
+            <span className="text-[15px] text-gray-700">
+              <strong className="font-semibold text-gray-950">{escolhido.nome}</strong> —{' '}
+              {escolhido.rodadas} rodadas de {escolhido.foco} min, {escolhido.pausa} min de
+              descanso, {escolhido.longa} min no fim.
+            </span>
+            <span className="text-xs text-gray-500">Clique no nome para editar.</span>
+          </div>
+        </section>
+
+        {/* ===== Fila ===== */}
+        <section className="py-24">
+          <SectionHeading
+            eyebrow="Uma tarefa por rodada"
+            titulo="A fila decide por você."
+            descricao="Você estima cada tarefa em rodadas antes de sentar. Durante o foco não existe escolha a fazer — a próxima já está no topo da lista."
+          />
+          <div className="mt-6 text-center">
+            <Botao
+              variante="secondary"
+              onClick={() => document.getElementById('dentro')?.scrollIntoView()}
             >
               Ver as quatro regras
-            </a>
+            </Botao>
           </div>
-        </div>
-      </section>
+          <div className="mx-auto mt-10 grid max-w-[760px] gap-3 rounded-[22px] border border-gray-200 bg-white p-6 text-left shadow-xs">
+            <TaskRow titulo="Ler Cap. 4 — Cinética" materia="Físico-Química" feitas={2} estimadas={4} ativa />
+            <TaskRow titulo="Lista 7" materia="Álgebra Linear" feitas={1} estimadas={3} />
+            <TaskRow titulo="Relatório de lab" materia="Biologia II" feitas={2} estimadas={2} concluida />
+          </div>
+        </section>
 
-      {/* ===== Comparação ===== */}
-      <section className="border-t border-line bg-card px-6 py-24">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">
-            O mesmo dia, com e sem um cronômetro.
-          </h2>
-          <div className="mt-14 grid gap-5 md:grid-cols-2">
-            <article className="rounded-lg border border-line bg-paper p-8">
-              <p className="eyebrow text-mute">Sem Focus</p>
-              <ul className="mt-6 space-y-4">
+        {/* ===== A diferença ===== */}
+        <section className="pb-24">
+          <SectionHeading eyebrow="A diferença" titulo="O mesmo dia, com e sem um cronômetro." />
+          <div className="mt-8 grid gap-3.5 md:grid-cols-2">
+            <article className="rounded-[22px] bg-gray-100 p-10">
+              <p className="eyebrow text-gray-500">Sem Focus</p>
+              <ul className="mt-6 grid gap-4">
                 {SEM_FOCUS.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-relaxed text-mute">
-                    <span className="shrink-0">—</span>
-                    <span>{item}</span>
+                  <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-gray-500">
+                    <span className="shrink-0 text-gray-400">—</span>
+                    {item}
                   </li>
                 ))}
               </ul>
             </article>
-            <article className="rounded-lg bg-ink p-8 text-white">
-              <p className="eyebrow text-white/45">Com Focus</p>
-              <ul className="mt-6 space-y-4">
+            <article className="rounded-[22px] bg-gray-900 p-10 text-white">
+              <p className="eyebrow text-white/50">Com Focus</p>
+              <ul className="mt-6 grid gap-4">
                 {COM_FOCUS.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-relaxed">
-                    <span className="shrink-0">✓</span>
-                    <span>{item}</span>
+                  <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-white/70">
+                    <span className="shrink-0 text-violet-300">✓</span>
+                    {item}
                   </li>
                 ))}
               </ul>
             </article>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== O que tem dentro ===== */}
-      <section id="dentro" className="px-6 py-24">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">
-            O que tem dentro
-          </h2>
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {/* 01 — O anel */}
-            <article className="rounded-lg border border-line bg-card p-6">
-              <div className="flex h-36 items-center justify-center rounded bg-paper">
-                <Ring size={96} stroke={5} progresso={0.65} trilha="stroke-ink/10" preenchimento="stroke-ink">
-                  <span className="digits text-sm font-medium">16:12</span>
-                </Ring>
-              </div>
-              <p className="eyebrow mt-5 text-faint">01 · O anel</p>
-              <p className="mt-2 text-sm leading-relaxed text-mute">
-                Um círculo, um número. Nada mais se mexe enquanto você trabalha.
-              </p>
-            </article>
-            {/* 02 — Fila de estudo */}
-            <article className="rounded-lg border border-line bg-card p-6">
-              <div className="flex h-36 flex-col justify-center gap-2 rounded bg-paper px-5">
-                {[1, 0.55, 0.3].map((op, i) => (
-                  <div key={i} className="flex items-center gap-2" style={{ opacity: op }}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-ink" />
-                    <span className="h-1.5 flex-1 rounded-full bg-ink/25" />
-                  </div>
-                ))}
-              </div>
-              <p className="eyebrow mt-5 text-faint">02 · Fila de estudo</p>
-              <p className="mt-2 text-sm leading-relaxed text-mute">
-                Estime cada tarefa em rodadas antes de começar. Uma por rodada —
-                o resto espera na fila.
-              </p>
-            </article>
-            {/* 03 — Quadro de constância */}
-            <article className="rounded-lg border border-line bg-card p-6">
-              <div className="flex h-36 items-center justify-center overflow-hidden rounded bg-paper">
-                <div className="scale-[0.55]">
-                  <Heatmap celulas={demoConstancia().slice(0, 49)} />
+        {/* ===== O que tem dentro ===== */}
+        <section id="dentro" className="rounded-[32px] bg-gray-50 px-7 py-16 sm:px-12">
+          <SectionHeading titulo="O que tem dentro" />
+          <div className="mt-6 flex items-center justify-center gap-2">
+            <IconeBotao rotulo="Anterior" onClick={() => setSlide((slide + 3) % 4)}>
+              ←
+            </IconeBotao>
+            <IconeBotao variante="solid" rotulo="Próximo" onClick={() => setSlide((slide + 1) % 4)}>
+              →
+            </IconeBotao>
+          </div>
+          <div className="mt-10 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f) => (
+              <article key={f.indice}>
+                <div
+                  className="flex h-44 items-center justify-center rounded-2xl"
+                  style={{ background: 'var(--photo-fallback)' }}
+                >
+                  <span className="eyebrow text-gray-600/60">Foto</span>
                 </div>
-              </div>
-              <p className="eyebrow mt-5 text-faint">03 · Quadro de constância</p>
-              <p className="mt-2 text-sm leading-relaxed text-mute">
-                Doze semanas de prova de que você apareceu.
-              </p>
-            </article>
-            {/* 04 — Modo silencioso */}
-            <article className="rounded-lg border border-line bg-card p-6">
-              <div className="flex h-36 items-center justify-center rounded bg-ink">
-                <span className="digits text-2xl font-medium text-white/90">25:00</span>
-              </div>
-              <p className="eyebrow mt-5 text-faint">04 · Modo silencioso</p>
-              <p className="mt-2 text-sm leading-relaxed text-mute">
-                A sala escurece assim que a rodada começa. Se te interromperem, a
-                rodada não conta — é a regra inteira.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Registro ===== */}
-      <section id="registro" className="border-t border-line bg-card px-6 py-24">
-        <div className="mx-auto max-w-4xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              O registro que não dá para discutir
-            </h2>
-            <p className="mt-4 text-pretty leading-relaxed text-mute">
-              Cada rodada concluída escurece um quadrado. Um semestre inteiro
-              vira uma única imagem — e os buracos ensinam tanto quanto as
-              sequências.
-            </p>
-          </div>
-          <div className="mt-14 grid gap-10 sm:grid-cols-2">
-            <div className="text-center sm:text-left">
-              <p className="digits text-6xl font-medium">214</p>
-              <p className="eyebrow mt-3 text-mute">Rodadas no semestre</p>
-            </div>
-            <div className="text-center sm:text-left">
-              <p className="digits text-6xl font-medium">11</p>
-              <p className="eyebrow mt-3 text-mute">Dias seguidos</p>
-            </div>
-          </div>
-          <div className="mt-12 overflow-x-auto rounded-lg border border-line bg-paper p-6">
-            <Heatmap celulas={demoConstancia()} />
-            <p className="eyebrow mt-5 text-faint">
-              Doze semanas — quanto mais escuro, mais rodadas
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== CTA final ===== */}
-      <section className="bg-ink px-6 py-24 text-white">
-        <div className="mx-auto max-w-5xl">
-          <p className="eyebrow text-center text-white/40">Como funciona uma sessão</p>
-          <h2 className="mt-4 text-center text-3xl font-bold tracking-tight sm:text-4xl">
-            Começa, trabalha, para. Depois repete.
-          </h2>
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {PASSOS.map((p) => (
-              <div key={p.numero}>
-                <p className="digits text-sm text-white/40">{p.numero}</p>
-                <h3 className="mt-3 text-lg font-semibold">{p.titulo}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-mute">{p.texto}</p>
-              </div>
+                <p className="display mt-5 text-[15px] font-semibold text-gray-950">
+                  {f.indice} · {f.titulo}
+                </p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-gray-500">{f.texto}</p>
+              </article>
             ))}
           </div>
-          <div className="mt-14 text-center">
-            <BotaoPrimario claro onClick={onComecar}>
-              Criar minha primeira rodada
-            </BotaoPrimario>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== Footer ===== */}
-      <footer className="border-t border-ink-line bg-ink px-6 py-16 text-white">
-        <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
-            <p className="text-lg font-bold tracking-tight">focus</p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-mute">
-              Um cronômetro Pomodoro para estudantes — 25 minutos de cada vez, o
-              semestre inteiro.
-            </p>
+        {/* ===== Registro ===== */}
+        <section id="registro" className="py-24">
+          <SectionHeading
+            titulo="O registro que não dá para discutir"
+            descricao="Cada rodada concluída escurece um quadrado. Um semestre inteiro vira uma única imagem — e os buracos ensinam tanto quanto as sequências."
+          />
+          <div className="mt-8 flex justify-center gap-16 text-center">
+            <Stat valor="214" rotulo="Rodadas no semestre" />
+            <Stat valor="11" rotulo="Dias seguidos" />
           </div>
-          <div>
-            <p className="eyebrow text-white/40">Produto</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-mute">
-              {['Timer', 'Fila de estudo', 'Estatísticas', 'Ajustes'].map((item) => (
-                <li key={item}>
-                  <button onClick={onComecar} className="transition-colors hover:text-white">
-                    {item}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="mx-auto mt-10 max-w-[760px] overflow-x-auto rounded-[22px] border border-gray-200 bg-white p-8 shadow-xs">
+            <StreakGrid
+              celulas={DIAS_DEMO}
+              max={8}
+              rotulo="Últimas 12 semanas · quanto mais escuro, mais rodadas"
+            />
           </div>
-          <div>
-            <p className="eyebrow text-white/40">Método</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-mute">
-              {['O que é Pomodoro', 'Para época de provas', 'Para escrever a tese', 'Pesquisa'].map(
-                (item) => (
+        </section>
+
+        {/* ===== CTA ===== */}
+        <section className="rounded-[32px] bg-gray-950 px-7 py-16 text-white sm:px-12">
+          <SectionHeading
+            inverso
+            eyebrow="Como funciona uma sessão"
+            titulo="Começa, trabalha, para. Depois repete."
+          />
+          <div className="mx-auto mt-12 max-w-[900px]">
+            <StepList passos={PASSOS} inverso />
+          </div>
+          <div className="mt-12 text-center">
+            <Botao variante="accent" tamanho="lg" seta onClick={onComecar}>
+              Criar minha primeira rodada
+            </Botao>
+          </div>
+        </section>
+
+        {/* ===== Footer ===== */}
+        <footer className="mt-4 rounded-[32px] bg-gray-950 px-7 py-14 text-white sm:px-12">
+          <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="h-[22px] w-[22px] -rotate-45 rounded-full border-[3px] border-violet-500"
+                  style={{ borderTopColor: 'transparent' }}
+                />
+                <span className="display text-[17px] font-semibold tracking-tight">focus</span>
+              </div>
+              <p className="mt-3 max-w-xs text-[13.5px] leading-relaxed text-white/70">
+                Um cronômetro Pomodoro para estudantes — 25 minutos de cada
+                vez, o semestre inteiro.
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow text-white/50">Produto</p>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/70">
+                {['Timer', 'Fila de estudo', 'Estatísticas', 'Ajustes'].map((item) => (
                   <li key={item}>
-                    <a href="#metodo" className="transition-colors hover:text-white">
+                    <button onClick={onComecar} className="cursor-pointer transition-colors hover:text-white">
                       {item}
-                    </a>
+                    </button>
                   </li>
-                ),
-              )}
-            </ul>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="eyebrow text-white/50">Método</p>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/70">
+                {['O que é Pomodoro', 'Para época de provas', 'Para escrever a tese', 'Pesquisa'].map(
+                  (item) => (
+                    <li key={item}>
+                      <a href="#metodo" className="transition-colors hover:text-white">
+                        {item}
+                      </a>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+            <div>
+              <p className="eyebrow text-white/50">Campus</p>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/70">
+                <li>Grátis para estudantes</li>
+                <li>Para grupos de estudo</li>
+                <li>
+                  <a href="mailto:hello@focus.study" className="transition-colors hover:text-white">
+                    hello@focus.study
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <p className="eyebrow text-white/40">Campus</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-mute">
-              <li>Grátis para estudantes</li>
-              <li>Para grupos de estudo</li>
-              <li>
-                <a href="mailto:hello@focus.study" className="transition-colors hover:text-white">
-                  hello@focus.study
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <p className="mx-auto mt-14 max-w-6xl border-t border-ink-line pt-6 text-xs text-white/35">
-          © 2026 Focus. Feito para quem precisa ler 400 páginas até sexta.
-        </p>
-      </footer>
+          <p className="mt-12 border-t border-white/[0.14] pt-6 text-xs text-white/50">
+            © 2026 Focus. Feito para quem precisa ler 400 páginas até sexta.
+          </p>
+        </footer>
+      </div>
     </div>
   )
 }

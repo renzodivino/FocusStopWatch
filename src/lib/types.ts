@@ -23,6 +23,8 @@ export interface Ajustes {
   som: boolean
   notificacoes: boolean
   modoSilencioso: boolean
+  autoIniciar: boolean
+  metaDiaria: number
 }
 
 export interface FocusState {
@@ -30,6 +32,7 @@ export interface FocusState {
   presetAtivoId: string
   tarefas: Tarefa[]
   historico: Record<string, number>
+  historicoMin: Record<string, number>
   ajustes: Ajustes
 }
 
@@ -37,4 +40,11 @@ export const FASES: Record<FaseId, { label: string }> = {
   foco: { label: 'Foco' },
   pausaCurta: { label: 'Pausa curta' },
   pausaLonga: { label: 'Pausa longa' },
+}
+
+/** Mapeia a fase para o modo de sessão do design system. */
+export const MODO_SESSAO: Record<FaseId, 'focus' | 'short' | 'long'> = {
+  foco: 'focus',
+  pausaCurta: 'short',
+  pausaLonga: 'long',
 }

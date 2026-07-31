@@ -7,6 +7,7 @@ interface Opcoes {
   preset: Preset
   som: boolean
   notificacoes: boolean
+  autoIniciar: boolean
   onFocoConcluido: () => void
 }
 
@@ -35,7 +36,7 @@ function notificar(titulo: string, corpo: string) {
   }
 }
 
-export function usePomodoro({ preset, som, notificacoes, onFocoConcluido }: Opcoes) {
+export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConcluido }: Opcoes) {
   const [fase, setFase] = useState<FaseId>('foco')
   const [restante, setRestante] = useState(preset.foco * 60)
   const [duracao, setDuracao] = useState(preset.foco * 60)
@@ -46,12 +47,14 @@ export function usePomodoro({ preset, som, notificacoes, onFocoConcluido }: Opco
   const presetRef = useRef(preset)
   const somRef = useRef(som)
   const notifRef = useRef(notificacoes)
+  const autoRef = useRef(autoIniciar)
   const focosRef = useRef(focosNaSessao)
   const faseRef = useRef(fase)
   const onFocoRef = useRef(onFocoConcluido)
   useEffect(() => { presetRef.current = preset }, [preset])
   useEffect(() => { somRef.current = som }, [som])
   useEffect(() => { notifRef.current = notificacoes }, [notificacoes])
+  useEffect(() => { autoRef.current = autoIniciar }, [autoIniciar])
   useEffect(() => { focosRef.current = focosNaSessao }, [focosNaSessao])
   useEffect(() => { faseRef.current = fase }, [fase])
   useEffect(() => { onFocoRef.current = onFocoConcluido }, [onFocoConcluido])
@@ -79,11 +82,11 @@ export function usePomodoro({ preset, som, notificacoes, onFocoConcluido }: Opco
       if (notifRef.current) {
         notificar('Rodada concluída', `Hora da ${FASES[proxima].label.toLowerCase()}.`)
       }
-      trocarFase(proxima, true)
+      trocarFase(proxima, autoRef.current)
     } else {
       if (somRef.current) tocarSom(660)
       if (notifRef.current) notificar('Pausa encerrada', 'Hora de voltar ao foco.')
-      trocarFase('foco', true)
+      trocarFase('foco', autoRef.current)
     }
   }, [trocarFase])
 

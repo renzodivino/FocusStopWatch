@@ -1,20 +1,29 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Tarefa } from '../lib/types'
-import { Dots } from '../components/Dots'
+import { TaskRow } from '../components/TaskRow'
+import { Badge } from '../components/Badge'
+import { Botao } from '../components/Button'
 
 interface QueueViewProps {
   tarefas: Tarefa[]
   setTarefas: (tarefas: Tarefa[]) => void
+  tarefaAtivaId: string | null
+  onEscolherTarefa: (id: string) => void
 }
 
-export function QueueView({ tarefas, setTarefas }: QueueViewProps) {
+const CAMPO =
+  'h-12 w-full rounded-[10px] border border-gray-200 bg-white px-4 text-[15px] text-gray-950 outline-none transition-colors duration-150 placeholder:text-gray-400 focus:border-violet-500 focus:shadow-[0_0_0_3px_var(--color-violet-50)]'
+
+export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa }: QueueViewProps) {
   const [titulo, setTitulo] = useState('')
   const [materia, setMateria] = useState('')
-  const [estimadas, setEstimadas] = useState(2)
+  const [estimadas, setEstimadas] = useState(4)
 
-  const pendentes = tarefas.filter((t) => !t.concluida)
+  const abertas = tarefas.filter((t) => !t.concluida)
   const concluidas = tarefas.filter((t) => t.concluida)
+  const planejadas = abertas.reduce((s, t) => s + t.estimadas, 0)
+  const horas = Math.round((planejadas * 25) / 60 * 10) / 10
 
   const adicionar = (e: FormEvent) => {
     e.preventDefault()
@@ -30,159 +39,117 @@ export function QueueView({ tarefas, setTarefas }: QueueViewProps) {
     }
     setTarefas([...tarefas, nova])
     setTitulo('')
-    setMateria('')
-    setEstimadas(2)
   }
 
-  const mover = (id: string, direcao: -1 | 1) => {
-    const i = pendentes.findIndex((t) => t.id === id)
-    const j = i + direcao
-    if (i < 0 || j < 0 || j >= pendentes.length) return
-    const proximas = [...pendentes]
-    ;[proximas[i], proximas[j]] = [proximas[j], proximas[i]]
-    setTarefas([...proximas, ...concluidas])
-  }
-
-  const remover = (id: string) => {
-    setTarefas(tarefas.filter((t) => t.id !== id))
-  }
-
-  const concluir = (id: string) => {
-    setTarefas(tarefas.map((t) => (t.id === id ? { ...t, concluida: true } : t)))
+  const alternar = (id: string) => {
+    setTarefas(tarefas.map((t) => (t.id === id ? { ...t, concluida: !t.concluida } : t)))
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <p className="eyebrow text-mute">Uma tarefa por rodada</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Fila de estudo</h1>
-      <p className="mt-3 max-w-xl text-pretty leading-relaxed text-mute">
-        Estime cada tarefa em rodadas antes de sentar. Durante o foco não existe
-        escolha a fazer — a próxima já está no topo da lista.
-      </p>
+    <div className="min-h-[620px] rounded-[32px] border border-gray-200 bg-white p-10 shadow-s">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="display text-[30px] font-semibold tracking-tight text-gray-950">
+            Fila de estudo
+          </h1>
+          <p className="mt-2 max-w-[56ch] text-[15px] text-gray-500">
+            Estime cada tarefa em rodadas antes de sentar —{' '}
+            {planejadas > 0 ? `${planejadas} planejadas para hoje (${horas}h).` : 'a próxima está sempre no topo.'}
+          </p>
+        </div>
+        <Badge tom="accent">{abertas.length} abertas</Badge>
+      </div>
 
       {/* nova tarefa */}
       <form
         onSubmit={adicionar}
-        className="mt-10 grid gap-3 rounded-lg border border-line bg-card p-5 sm:grid-cols-[2fr_1.5fr_auto_auto]"
+        className="mt-8 rounded-[22px] bg-gray-100 p-6"
       >
-        <input
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
-          placeholder="Tarefa — ex.: Ler Cap. 4"
-          className="rounded border border-line bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
-        />
-        <input
-          value={materia}
-          onChange={(e) => setMateria(e.target.value)}
-          placeholder="Matéria (opcional)"
-          className="rounded border border-line bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
-        />
-        <select
-          value={estimadas}
-          onChange={(e) => setEstimadas(Number(e.target.value))}
-          title="Rodadas estimadas"
-          className="rounded border border-line bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
-        >
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <option key={n} value={n}>
-              {n} rodada{n > 1 ? 's' : ''}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="rounded bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink/85"
-        >
-          Adicionar
-        </button>
+        <div className="grid items-end gap-4 lg:grid-cols-[2fr_1.2fr_0.7fr_auto]">
+          <label>
+            <span className="mb-2 block text-[13.5px] font-medium text-gray-700">
+              No que você vai trabalhar?
+            </span>
+            <input
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              placeholder="Ler Cap. 4 — Cinética"
+              className={CAMPO}
+            />
+          </label>
+          <label>
+            <span className="mb-2 block text-[13.5px] font-medium text-gray-700">Matéria</span>
+            <input
+              value={materia}
+              onChange={(e) => setMateria(e.target.value)}
+              placeholder="Físico-Química"
+              className={CAMPO}
+            />
+          </label>
+          <label>
+            <span className="mb-2 block text-[13.5px] font-medium text-gray-700">Rodadas</span>
+            <select
+              value={estimadas}
+              onChange={(e) => setEstimadas(Number(e.target.value))}
+              className={`${CAMPO} cursor-pointer`}
+            >
+              {[1, 2, 3, 4, 6, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Botao type="submit" className="h-12">
+            Adicionar tarefa
+          </Botao>
+        </div>
       </form>
 
-      {/* pendentes */}
-      {pendentes.length > 0 ? (
-        <div className="mt-8 divide-y divide-line rounded-lg border border-line bg-card">
-          {pendentes.map((t, i) => (
-            <div key={t.id} className="flex items-center gap-4 p-5">
-              <span
-                className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                  i === 0 ? 'bg-ink' : 'border border-ink/30'
-                }`}
-                title={i === 0 ? 'Próxima rodada' : 'Na fila'}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{t.titulo}</p>
-                {t.materia && <p className="text-sm text-mute">{t.materia}</p>}
-              </div>
-              <Dots total={t.estimadas} feitas={t.feitas} />
-              <span className="digits w-10 text-right text-sm text-mute">
-                {t.feitas}/{t.estimadas}
-              </span>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => mover(t.id, -1)}
-                  title="Subir na fila"
-                  className="rounded px-2 py-1 text-sm text-mute transition-colors hover:bg-paper hover:text-ink"
-                >
-                  ↑
-                </button>
-                <button
-                  onClick={() => mover(t.id, 1)}
-                  title="Descer na fila"
-                  className="rounded px-2 py-1 text-sm text-mute transition-colors hover:bg-paper hover:text-ink"
-                >
-                  ↓
-                </button>
-                <button
-                  onClick={() => concluir(t.id)}
-                  title="Marcar como concluída"
-                  className="rounded px-2 py-1 text-sm text-mute transition-colors hover:bg-paper hover:text-ink"
-                >
-                  ✓
-                </button>
-                <button
-                  onClick={() => remover(t.id)}
-                  title="Remover da fila"
-                  className="rounded px-2 py-1 text-sm text-mute transition-colors hover:bg-paper hover:text-ink"
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-8 rounded-lg border border-dashed border-ink/20 p-10 text-center text-sm text-mute">
-          Fila vazia. Monte o bloco de hoje antes de apertar start.
-        </div>
-      )}
+      {/* abertas */}
+      <div className="mt-8 grid gap-2">
+        {abertas.length === 0 && (
+          <div className="rounded-[22px] border border-dashed border-gray-300 p-10 text-center text-[15px] text-gray-500">
+            Fila vazia. Monte o bloco de hoje antes de apertar start.
+          </div>
+        )}
+        {abertas.map((t) => (
+          <TaskRow
+            key={t.id}
+            titulo={t.titulo}
+            materia={t.materia}
+            feitas={t.feitas}
+            estimadas={t.estimadas}
+            ativa={t.id === tarefaAtivaId}
+            onSelect={() => onEscolherTarefa(t.id)}
+            onToggle={() => alternar(t.id)}
+          />
+        ))}
+      </div>
 
       {/* concluídas */}
       {concluidas.length > 0 && (
-        <div className="mt-10">
-          <p className="eyebrow text-faint">Concluídas</p>
-          <div className="mt-3 divide-y divide-line rounded-lg border border-line bg-card opacity-60">
+        <>
+          <div className="eyebrow mb-4 mt-10 text-gray-500">
+            Concluídas · {concluidas.length}
+          </div>
+          <div className="grid gap-2">
             {concluidas.map((t) => (
-              <div key={t.id} className="flex items-center gap-4 p-4">
-                <span className="text-sm">✓</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium line-through">{t.titulo}</p>
-                </div>
-                <span className="digits text-sm text-mute">
-                  {t.feitas}/{t.estimadas}
-                </span>
-                <button
-                  onClick={() => remover(t.id)}
-                  title="Remover"
-                  className="rounded px-2 py-1 text-sm text-mute transition-colors hover:text-ink"
-                >
-                  ×
-                </button>
-              </div>
+              <TaskRow
+                key={t.id}
+                titulo={t.titulo}
+                materia={t.materia}
+                feitas={t.feitas}
+                estimadas={t.estimadas}
+                concluida
+                onToggle={() => alternar(t.id)}
+              />
             ))}
           </div>
-        </div>
+        </>
       )}
 
-      <p className="eyebrow mt-10 text-center text-faint">
+      <p className="eyebrow mt-10 text-center text-gray-400">
         Se te interromperem, a rodada não conta — é a regra inteira
       </p>
     </div>

@@ -1,4 +1,8 @@
+import type { ReactNode } from 'react'
 import type { Ajustes, Preset } from '../lib/types'
+import { PresetCard } from '../components/PresetCard'
+import { Badge } from '../components/Badge'
+import { Botao } from '../components/Button'
 
 interface SettingsViewProps {
   presets: Preset[]
@@ -12,49 +16,46 @@ interface SettingsViewProps {
   onZerarHistorico: () => void
 }
 
-const CAMPOS: { chave: 'foco' | 'pausaCurta' | 'pausaLonga' | 'rodadas'; label: string; max: number }[] = [
-  { chave: 'foco', label: 'Foco (min)', max: 180 },
-  { chave: 'pausaCurta', label: 'Pausa curta (min)', max: 60 },
-  { chave: 'pausaLonga', label: 'Pausa longa (min)', max: 90 },
-  { chave: 'rodadas', label: 'Rodadas até a longa', max: 12 },
-]
+function Linha({ titulo, dica, children }: { titulo: string; dica?: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-10 border-b border-gray-200 py-5">
+      <div className="max-w-[46ch]">
+        <div className="text-[15px] font-medium text-gray-950">{titulo}</div>
+        {dica && <div className="mt-1 text-xs text-gray-500">{dica}</div>}
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  )
+}
 
-function Toggle({
-  ligado,
-  onClick,
-  label,
-  descricao,
-}: {
-  ligado: boolean
-  onClick: () => void
-  label: string
-  descricao: string
-}) {
+function Chave({ ligado, onClick }: { ligado: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       role="switch"
       aria-checked={ligado}
-      className="flex w-full items-center justify-between gap-6 p-5 text-left transition-colors hover:bg-paper"
+      className={`relative h-7 w-12 cursor-pointer rounded-full transition-colors duration-150 ${
+        ligado ? 'bg-gray-950' : 'bg-gray-200'
+      }`}
     >
-      <span>
-        <span className="block font-medium">{label}</span>
-        <span className="mt-0.5 block text-sm text-mute">{descricao}</span>
-      </span>
       <span
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-          ligado ? 'bg-ink' : 'bg-ink/15'
+        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-xs transition-all duration-200 ${
+          ligado ? 'left-6' : 'left-1'
         }`}
-      >
-        <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
-            ligado ? 'left-[22px]' : 'left-0.5'
-          }`}
-        />
-      </span>
+      />
     </button>
   )
 }
+
+const CAMPO_NUM =
+  'digits h-11 w-24 rounded-[10px] border border-gray-200 bg-white px-3 text-center text-[15px] text-gray-950 outline-none transition-colors duration-150 focus:border-violet-500 focus:shadow-[0_0_0_3px_var(--color-violet-50)]'
+
+const DURACOES: { chave: 'foco' | 'pausaCurta' | 'pausaLonga' | 'rodadas'; label: string; dica: string; max: number }[] = [
+  { chave: 'foco', label: 'Duração do foco', dica: 'O pomodoro clássico tem 25 minutos.', max: 180 },
+  { chave: 'pausaCurta', label: 'Pausa curta', dica: 'Levanta, olha para longe da tela.', max: 60 },
+  { chave: 'pausaLonga', label: 'Pausa longa', dica: 'Tirada depois de cada bloco de rodadas.', max: 90 },
+  { chave: 'rodadas', label: 'Rodadas até a pausa longa', dica: 'O clássico são quatro.', max: 12 },
+]
 
 export function SettingsView({
   presets,
@@ -70,143 +71,169 @@ export function SettingsView({
   const ativo = presets.find((p) => p.id === presetAtivoId) ?? presets[0]
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
-      <p className="eyebrow text-mute">Você no controle</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Ajustes</h1>
+    <div className="min-h-[620px] rounded-[32px] border border-gray-200 bg-white p-10 shadow-s">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="display text-[30px] font-semibold tracking-tight text-gray-950">
+            Ajustes
+          </h1>
+          <p className="mt-2 max-w-[56ch] text-[15px] text-gray-500">
+            O padrão é o método clássico. Mude só se souber por quê.
+          </p>
+        </div>
+        <Badge tom="outline">Salvo automaticamente</Badge>
+      </div>
 
-      {/* presets */}
+      {/* ===== Presets ===== */}
       <section className="mt-10">
-        <div className="flex items-end justify-between">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold">Dê nome ao seu tempo</h2>
-            <p className="mt-1 text-sm text-mute">
-              Monte o bloco, batize a rodada e salve. Na próxima vez você só
-              aperta start.
+            <h2 className="display text-[19px] font-semibold text-gray-950">
+              Dê nome ao seu tempo
+            </h2>
+            <p className="mt-1 text-[13.5px] text-gray-500">
+              Monte o bloco, batize a rodada e salve. Clique no nome para
+              editar.
             </p>
           </div>
-          <button
-            onClick={onCriar}
-            className="rounded border border-ink/25 px-4 py-2 text-sm font-medium transition-colors hover:border-ink"
-          >
+          <Botao variante="secondary" tamanho="sm" onClick={onCriar}>
             Novo preset
-          </button>
+          </Botao>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 lg:grid-cols-3">
           {presets.map((p) => (
-            <button
+            <PresetCard
               key={p.id}
-              onClick={() => onSelecionar(p.id)}
-              className={`rounded-lg border p-5 text-left transition-colors ${
-                p.id === presetAtivoId
-                  ? 'border-ink bg-card'
-                  : 'border-line bg-card/60 hover:border-ink/40'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="eyebrow text-mute">
-                  {p.classico ? 'Clássico' : 'Seu preset'}
-                </span>
-                {p.id === presetAtivoId && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-              </div>
-              <p className="mt-3 font-semibold">{p.nome}</p>
-              <p className="digits mt-2 text-sm text-mute">
-                {p.foco} / {p.pausaCurta} / {p.pausaLonga} · {p.rodadas} rodadas
-              </p>
-            </button>
+              nome={p.nome}
+              dono={p.classico ? 'Clássico' : 'Seu preset'}
+              foco={p.foco}
+              pausa={p.pausaCurta}
+              longa={p.pausaLonga}
+              rodadas={p.rodadas}
+              selecionado={p.id === presetAtivoId}
+              editavel={!p.classico}
+              onSelect={() => onSelecionar(p.id)}
+              onRename={(nome) => onAtualizar({ ...p, nome })}
+            />
           ))}
         </div>
 
-        {/* edição do preset selecionado */}
-        <div className="mt-6 rounded-lg border border-line bg-card p-6">
-          <div className="flex items-center justify-between gap-4">
-            <label className="flex-1">
-              <span className="eyebrow text-faint">Nome da rodada</span>
-              <input
-                value={ativo.nome}
-                onChange={(e) => onAtualizar({ ...ativo, nome: e.target.value })}
-                className="mt-2 w-full rounded border border-line bg-paper px-3 py-2.5 text-sm font-medium outline-none transition-colors focus:border-ink"
-              />
-            </label>
-            {!ativo.classico && presets.length > 1 && (
-              <button
-                onClick={() => onRemover(ativo.id)}
-                className="mt-6 rounded border border-ink/20 px-3 py-2.5 text-sm text-mute transition-colors hover:border-ink hover:text-ink"
-              >
-                Remover
-              </button>
-            )}
+        {!ativo.classico && presets.length > 1 && (
+          <div className="mt-4 text-right">
+            <button
+              onClick={() => onRemover(ativo.id)}
+              className="cursor-pointer text-[13.5px] text-gray-500 underline-offset-2 transition-colors hover:text-gray-950 hover:underline"
+            >
+              Remover o preset "{ativo.nome}"
+            </button>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {CAMPOS.map((campo) => (
-              <label key={campo.chave}>
-                <span className="eyebrow text-faint">{campo.label}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={campo.max}
-                  value={ativo[campo.chave]}
-                  onChange={(e) =>
-                    onAtualizar({
-                      ...ativo,
-                      [campo.chave]: Math.max(1, Math.min(campo.max, Number(e.target.value) || 1)),
-                    })
-                  }
-                  className="digits mt-2 w-full rounded border border-line bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
-                />
-              </label>
-            ))}
-          </div>
-        </div>
+        )}
       </section>
 
-      {/* comportamento */}
-      <section className="mt-12">
-        <h2 className="text-lg font-semibold">Comportamento</h2>
-        <div className="mt-4 divide-y divide-line rounded-lg border border-line bg-card">
-          <Toggle
-            ligado={ajustes.modoSilencioso}
-            onClick={() => setAjustes({ ...ajustes, modoSilencioso: !ajustes.modoSilencioso })}
-            label="Modo silencioso"
-            descricao="A sala escurece assim que a rodada começa."
+      {/* ===== Durações do preset selecionado ===== */}
+      <section className="mt-12 max-w-[820px]">
+        <h2 className="display text-[19px] font-semibold text-gray-950">
+          Durações — {ativo.nome}
+        </h2>
+        {DURACOES.map((d) => (
+          <Linha key={d.chave} titulo={d.label} dica={d.dica}>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={d.max}
+                value={ativo[d.chave]}
+                onChange={(e) =>
+                  onAtualizar({
+                    ...ativo,
+                    [d.chave]: Math.max(1, Math.min(d.max, Number(e.target.value) || 1)),
+                  })
+                }
+                className={CAMPO_NUM}
+              />
+              <span className="w-8 text-[13.5px] text-gray-500">
+                {d.chave === 'rodadas' ? '' : 'min'}
+              </span>
+            </div>
+          </Linha>
+        ))}
+      </section>
+
+      {/* ===== Comportamento ===== */}
+      <section className="mt-12 max-w-[820px]">
+        <h2 className="display text-[19px] font-semibold text-gray-950">Comportamento</h2>
+        <Linha
+          titulo="Começar a próxima sessão automaticamente"
+          dica="Mantém o ritmo sem encostar no teclado."
+        >
+          <Chave
+            ligado={ajustes.autoIniciar}
+            onClick={() => setAjustes({ ...ajustes, autoIniciar: !ajustes.autoIniciar })}
           />
-          <Toggle
+        </Linha>
+        <Linha titulo="Toque quando a sessão termina" dica="Um único tom suave, sem repetição.">
+          <Chave
             ligado={ajustes.som}
             onClick={() => setAjustes({ ...ajustes, som: !ajustes.som })}
-            label="Som"
-            descricao="Um toque discreto no fim de cada fase."
           />
-          <Toggle
+        </Linha>
+        <Linha titulo="Notificações do navegador" dica="Aviso quando a rodada termina.">
+          <Chave
             ligado={ajustes.notificacoes}
             onClick={() => setAjustes({ ...ajustes, notificacoes: !ajustes.notificacoes })}
-            label="Notificações"
-            descricao="Aviso do navegador quando a rodada termina."
           />
-        </div>
+        </Linha>
+        <Linha
+          titulo="Escurecer a sala durante o foco"
+          dica="Escurece o app inteiro enquanto uma rodada de foco corre."
+        >
+          <Chave
+            ligado={ajustes.modoSilencioso}
+            onClick={() => setAjustes({ ...ajustes, modoSilencioso: !ajustes.modoSilencioso })}
+          />
+        </Linha>
+        <Linha titulo="Meta diária" dica="Aparece na barra lateral e nas estatísticas.">
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={1}
+              max={24}
+              value={ajustes.metaDiaria}
+              onChange={(e) =>
+                setAjustes({
+                  ...ajustes,
+                  metaDiaria: Math.max(1, Math.min(24, Number(e.target.value) || 1)),
+                })
+              }
+              className={CAMPO_NUM}
+            />
+            <span className="w-16 text-[13.5px] text-gray-500">rodadas</span>
+          </div>
+        </Linha>
       </section>
 
-      {/* dados */}
-      <section className="mt-12">
-        <h2 className="text-lg font-semibold">Dados</h2>
-        <div className="mt-4 flex items-center justify-between rounded-lg border border-line bg-card p-5">
-          <div>
-            <p className="font-medium">Zerar histórico</p>
-            <p className="mt-0.5 text-sm text-mute">
-              Apaga o quadro de constância. Não tem volta.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              if (confirm('Apagar todo o histórico de rodadas? Não tem volta.')) {
-                onZerarHistorico()
-              }
-            }}
-            className="rounded border border-ink/25 px-4 py-2 text-sm font-medium transition-colors hover:border-ink"
-          >
-            Zerar
-          </button>
-        </div>
-      </section>
+      {/* ===== Dados ===== */}
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Botao
+          variante="secondary"
+          onClick={() =>
+            onAtualizar({ ...ativo, foco: 25, pausaCurta: 10, pausaLonga: 15, rodadas: 4 })
+          }
+        >
+          Voltar ao método clássico
+        </Botao>
+        <Botao
+          variante="ghost"
+          onClick={() => {
+            if (confirm('Apagar todo o histórico de rodadas? Não tem volta.')) {
+              onZerarHistorico()
+            }
+          }}
+        >
+          Zerar histórico
+        </Botao>
+      </div>
     </div>
   )
 }
