@@ -9,6 +9,7 @@ interface Opcoes {
   notificacoes: boolean
   autoIniciar: boolean
   onFocoConcluido: () => void
+  onFocoPulado?: () => void
 }
 
 function tocarSom(frequencia: number) {
@@ -36,7 +37,14 @@ function notificar(titulo: string, corpo: string) {
   }
 }
 
-export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConcluido }: Opcoes) {
+export function usePomodoro({
+  preset,
+  som,
+  notificacoes,
+  autoIniciar,
+  onFocoConcluido,
+  onFocoPulado,
+}: Opcoes) {
   const [fase, setFase] = useState<FaseId>('foco')
   const [restante, setRestante] = useState(preset.foco * 60)
   const [duracao, setDuracao] = useState(preset.foco * 60)
@@ -51,6 +59,7 @@ export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConc
   const focosRef = useRef(focosNaSessao)
   const faseRef = useRef(fase)
   const onFocoRef = useRef(onFocoConcluido)
+  const onPuloRef = useRef(onFocoPulado)
   useEffect(() => { presetRef.current = preset }, [preset])
   useEffect(() => { somRef.current = som }, [som])
   useEffect(() => { notifRef.current = notificacoes }, [notificacoes])
@@ -58,6 +67,7 @@ export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConc
   useEffect(() => { focosRef.current = focosNaSessao }, [focosNaSessao])
   useEffect(() => { faseRef.current = fase }, [fase])
   useEffect(() => { onFocoRef.current = onFocoConcluido }, [onFocoConcluido])
+  useEffect(() => { onPuloRef.current = onFocoPulado }, [onFocoPulado])
 
   const trocarFase = useCallback((nova: FaseId, autoIniciar = false) => {
     const segundos = presetRef.current[nova] * 60
@@ -80,12 +90,12 @@ export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConc
       const proxima: FaseId =
         total % presetRef.current.rodadas === 0 ? 'pausaLonga' : 'pausaCurta'
       if (notifRef.current) {
-        notificar('Rodada concluída', `Hora da ${FASES[proxima].label.toLowerCase()}.`)
+        notificar('Round complete', `Time for a ${FASES[proxima].label.toLowerCase()}.`)
       }
       trocarFase(proxima, autoRef.current)
     } else {
       if (somRef.current) tocarSom(660)
-      if (notifRef.current) notificar('Pausa encerrada', 'Hora de voltar ao foco.')
+      if (notifRef.current) notificar("Break's over", 'Back to focus.')
       trocarFase('foco', autoRef.current)
     }
   }, [trocarFase])
@@ -119,9 +129,9 @@ export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConc
   useEffect(() => {
     document.title = ativo
       ? `${formatarTempo(restante)} · ${FASES[fase].label} — Focus`
-      : 'Focus — Pomodoro para estudantes'
+      : 'Focus — Pomodoro for students'
     return () => {
-      document.title = 'Focus — Pomodoro para estudantes'
+      document.title = 'Focus — Pomodoro for students'
     }
   }, [restante, fase, ativo])
 
@@ -143,6 +153,7 @@ export function usePomodoro({ preset, som, notificacoes, autoIniciar, onFocoConc
   const pular = useCallback(() => {
     setAtivo(false)
     if (faseRef.current === 'foco') {
+      onPuloRef.current?.()
       const proximaEhLonga =
         (focosRef.current + 1) % presetRef.current.rodadas === 0
       trocarFase(proximaEhLonga ? 'pausaLonga' : 'pausaCurta')
