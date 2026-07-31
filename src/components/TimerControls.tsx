@@ -14,7 +14,7 @@ export function TimerControls({ rodando, onToggle, onReset, onSkip, inverso = fa
       <IconeBotao
         variante={inverso ? 'glass' : 'outline'}
         tamanho={48}
-        rotulo="Resetar a rodada"
+        rotulo="Reset session"
         onClick={onReset}
       >
         ↺
@@ -25,12 +25,12 @@ export function TimerControls({ rodando, onToggle, onReset, onSkip, inverso = fa
         onClick={onToggle}
         className="min-w-[168px]"
       >
-        {rodando ? 'Pausar' : 'Iniciar foco'}
+        {rodando ? 'Pause' : 'Start focus'}
       </Botao>
       <IconeBotao
         variante={inverso ? 'glass' : 'outline'}
         tamanho={48}
-        rotulo="Pular para a próxima fase"
+        rotulo="Skip to next session"
         onClick={onSkip}
       >
         ⇥

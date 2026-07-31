@@ -33,13 +33,14 @@ export interface FocusState {
   tarefas: Tarefa[]
   historico: Record<string, number>
   historicoMin: Record<string, number>
+  focosPulados: number
   ajustes: Ajustes
 }
 
 export const FASES: Record<FaseId, { label: string }> = {
-  foco: { label: 'Foco' },
-  pausaCurta: { label: 'Pausa curta' },
-  pausaLonga: { label: 'Pausa longa' },
+  foco: { label: 'Focus' },
+  pausaCurta: { label: 'Short break' },
+  pausaLonga: { label: 'Long break' },
 }
 
 /** Mapeia a fase para o modo de sessão do design system. */

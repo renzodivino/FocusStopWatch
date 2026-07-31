@@ -11,19 +11,19 @@ interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTES: Record<Variante, string> = {
-  primary: 'bg-gray-950 text-white hover:bg-gray-800',
+  primary: 'border border-transparent bg-gray-950 text-white hover:bg-gray-800',
   secondary:
-    'border border-gray-300 bg-transparent text-gray-950 hover:border-gray-400 hover:bg-gray-50',
-  ghost: 'bg-transparent text-gray-700 hover:bg-gray-100',
+    'border border-gray-300 bg-white text-gray-950 hover:border-gray-400 hover:bg-gray-50',
+  ghost: 'border border-transparent bg-transparent text-gray-950 hover:bg-gray-100',
   glass:
-    'border border-white/30 bg-white/[0.14] text-white backdrop-blur-lg hover:bg-white/25',
-  accent: 'bg-violet-600 text-white hover:bg-violet-700',
+    'border border-[var(--border-glass)] bg-[var(--surface-glass)] text-white backdrop-blur-lg hover:bg-white/25',
+  accent: 'border border-transparent bg-violet-600 text-white hover:bg-violet-700',
 }
 
 const TAMANHOS: Record<Tamanho, string> = {
   sm: 'h-9 px-4 text-[13.5px]',
-  md: 'h-11 px-5 text-[13.5px]',
-  lg: 'h-13 px-6 text-[15px]',
+  md: 'h-11 px-[22px] text-[15px]',
+  lg: 'h-[54px] px-7 text-[17px]',
 }
 
 export function Botao({
@@ -38,7 +38,7 @@ export function Botao({
   return (
     <button
       {...rest}
-      className={`group inline-flex cursor-pointer items-center justify-center gap-3 rounded-full font-display font-medium transition-all duration-150 active:scale-[0.985] ${VARIANTES[variante]} ${TAMANHOS[tamanho]} ${seta ? 'pr-1.5' : ''} ${className}`}
+      className={`group inline-flex cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-full font-medium transition-all duration-150 active:scale-[0.985] ${VARIANTES[variante]} ${TAMANHOS[tamanho]} ${seta ? 'pr-1.5' : ''} ${className}`}
     >
       <span>{children}</span>
       {seta && (
@@ -65,7 +65,8 @@ interface IconeBotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const ICONE_VARIANTES = {
   solid: 'bg-gray-950 text-white hover:bg-gray-800 border border-transparent',
   outline: 'bg-transparent text-gray-950 border border-gray-300 hover:bg-gray-100',
-  glass: 'bg-white/[0.14] text-white border border-white/30 backdrop-blur-lg hover:bg-white/25',
+  glass:
+    'bg-[var(--surface-glass)] text-white border border-[var(--border-glass)] backdrop-blur-lg hover:bg-white/25',
 }
 
 export function IconeBotao({

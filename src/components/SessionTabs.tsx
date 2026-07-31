@@ -1,9 +1,9 @@
 import type { FaseId } from '../lib/types'
 
 const ROTULOS: Record<FaseId, string> = {
-  foco: 'Foco',
-  pausaCurta: 'Pausa curta',
-  pausaLonga: 'Pausa longa',
+  foco: 'Focus',
+  pausaCurta: 'Short break',
+  pausaLonga: 'Long break',
 }
 
 const ORDEM: FaseId[] = ['foco', 'pausaCurta', 'pausaLonga']
@@ -19,7 +19,7 @@ export function SessionTabs({ valor, onChange, inverso = false }: SessionTabsPro
     <div
       role="tablist"
       className={`inline-flex gap-0.5 rounded-full p-1 ${
-        inverso ? 'border border-white/[0.14] bg-white/10' : 'bg-gray-100'
+        inverso ? 'border border-white/[0.14] bg-white/10' : 'border border-transparent bg-gray-100'
       }`}
     >
       {ORDEM.map((fase) => {
@@ -30,7 +30,7 @@ export function SessionTabs({ valor, onChange, inverso = false }: SessionTabsPro
             role="tab"
             aria-selected={ativa}
             onClick={() => onChange(fase)}
-            className={`h-9 cursor-pointer whitespace-nowrap rounded-full px-5 text-[13.5px] font-medium transition-colors duration-150 ${
+            className={`h-[38px] cursor-pointer whitespace-nowrap rounded-full px-5 text-[13.5px] font-medium transition-colors duration-150 ${
               ativa
                 ? inverso
                   ? 'bg-white text-gray-950'

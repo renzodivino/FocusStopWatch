@@ -19,6 +19,7 @@ export const ESTADO_INICIAL: FocusState = {
   tarefas: [],
   historico: {},
   historicoMin: {},
+  focosPulados: 0,
   ajustes: {
     som: true,
     notificacoes: true,
@@ -87,18 +88,19 @@ export function gradeConstancia(
   return celulas
 }
 
-/** Últimos 7 dias (terminando hoje) com rótulo curto do dia da semana. */
-export function ultimaSemana(
+/** Semana corrente, segunda a domingo, como na tela de referência. */
+export function semanaAtual(
   historico: Record<string, number>,
 ): { dia: string; rodadas: number }[] {
-  const rotulos = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-  const dias: { dia: string; rodadas: number }[] = []
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    dias.push({ dia: rotulos[d.getDay()], rodadas: historico[hojeISO(d)] ?? 0 })
-  }
-  return dias
+  const rotulos = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  const hoje = new Date()
+  const segunda = new Date(hoje)
+  segunda.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7))
+  return rotulos.map((dia, i) => {
+    const d = new Date(segunda)
+    d.setDate(segunda.getDate() + i)
+    return { dia, rodadas: historico[hojeISO(d)] ?? 0 }
+  })
 }
 
 export function formatarHoras(totalMin: number): string {
