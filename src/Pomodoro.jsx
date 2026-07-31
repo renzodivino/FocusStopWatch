@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from '@supabase/supabase-js';
 import './Pomodoro.css';
 
@@ -7,13 +7,40 @@ const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+// Fases do ciclo Pomodoro
+const FASES = {
+    foco: { label: 'Foco', emoji: '🎯', cor: '#8b5cf6' },
+    pausaCurta: { label: 'Pausa curta', emoji: '☕', cor: '#10b981' },
+    pausaLonga: { label: 'Pausa longa', emoji: '🌿', cor: '#06b6d4' },
+};
+
+// Presets rápidos (em minutos): [foco, pausaCurta, pausaLonga]
+const PRESETS = [
+    { nome: 'Clássico', foco: 25, pausaCurta: 5, pausaLonga: 15 },
+    { nome: 'Estendido', foco: 50, pausaCurta: 10, pausaLonga: 20 },
+    { nome: 'Deep Work', foco: 90, pausaCurta: 20, pausaLonga: 30 },
+];
+
+const CICLOS_ATE_PAUSA_LONGA = 4;
+
 function Pomodoro() {
-    const [tempo, setTempo] = useState({ horas: 0, minutos: 25, segundos: 0 });
+    // --- Configuração de durações (em minutos) ---
+    const [config, setConfig] = useState({ foco: 25, pausaCurta: 5, pausaLonga: 15 });
+
+    // --- Estado do timer ---
+    const [fase, setFase] = useState('foco');
+    const [segundosRestantes, setSegundosRestantes] = useState(25 * 60);
+    const [duracaoFaseSegundos, setDuracaoFaseSegundos] = useState(25 * 60);
     const [ativo, setAtivo] = useState(false);
+    const [pomodorosNaSessao, setPomodorosNaSessao] = useState(0);
+    const intervaloRef = useRef(null);
+
+    // --- Modais ---
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [mostrarRanking, setMostrarRanking] = useState(false);
-    const [tempoPersonalizado, setTempoPersonalizado] = useState({ horas: 0, minutos: 25, segundos: 0 });
-    const intervaloRef = useRef(null);
+    const [tempoPersonalizado, setTempoPersonalizado] = useState({ foco: 25, pausaCurta: 5, pausaLonga: 15 });
+
+    // --- Conquistas & usuário ---
     const [conquistas, setConquistas] = useState({
         primeiroCiclo: false,
         tresCiclos: false,
@@ -25,6 +52,8 @@ function Pomodoro() {
     const [ciclosCompletos, setCiclosCompletos] = useState(0);
     const [tempoTotalSegundos, setTempoTotalSegundos] = useState(0);
     const [ranking, setRanking] = useState([]);
+
+    // --- Auth ---
     const [mostrarLoginCadastro, setMostrarLoginCadastro] = useState(false);
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
@@ -32,13 +61,46 @@ function Pomodoro() {
     const [isCadastro, setIsCadastro] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    // --- Toasts (substituem os alerts) ---
+    const [toasts, setToasts] = useState([]);
+
+    const addToast = useCallback((mensagem, tipo = 'info') => {
+        const id = Date.now() + Math.random();
+        setToasts(prev => [...prev, { id, mensagem, tipo }]);
+        setTimeout(() => {
+            setToasts(prev => prev.filter(t => t.id !== id));
+        }, 4000);
+    }, []);
+
+    // Refs para valores usados dentro do intervalo/callbacks sem recriar o efeito
+    const tempoTotalRef = useRef(tempoTotalSegundos);
+    const ciclosRef = useRef(ciclosCompletos);
+    const conquistasRef = useRef(conquistas);
+    const configRef = useRef(config);
+    const pomodorosRef = useRef(pomodorosNaSessao);
+    useEffect(() => { tempoTotalRef.current = tempoTotalSegundos; }, [tempoTotalSegundos]);
+    useEffect(() => { ciclosRef.current = ciclosCompletos; }, [ciclosCompletos]);
+    useEffect(() => { conquistasRef.current = conquistas; }, [conquistas]);
+    useEffect(() => { configRef.current = config; }, [config]);
+    useEffect(() => { pomodorosRef.current = pomodorosNaSessao; }, [pomodorosNaSessao]);
+
+    // --- Carregar usuário salvo + ranking ---
     useEffect(() => {
         const savedUser = localStorage.getItem('user');
         if (savedUser) {
-            setLoggedInUser(JSON.parse(savedUser));
+            try {
+                setLoggedInUser(JSON.parse(savedUser));
+            } catch { /* ignore */ }
         }
         buscarRanking();
     }, []);
+
+    // --- Título da aba do navegador ---
+    useEffect(() => {
+        const info = FASES[fase];
+        document.title = `${info.emoji} ${formatarTempo(segundosRestantes)} · ${info.label} — Focus Timer`;
+        return () => { document.title = 'Focus Timer'; };
+    }, [segundosRestantes, fase]);
 
     const buscarRanking = async () => {
         try {
@@ -47,7 +109,7 @@ function Pomodoro() {
                 .select('nome, email, tempo_total_foco, ciclos_completos')
                 .order('tempo_total_foco', { ascending: false })
                 .limit(50);
-            
+
             if (error) throw error;
             setRanking(data || []);
         } catch (error) {
@@ -57,18 +119,18 @@ function Pomodoro() {
 
     const atualizarUsuario = async (tempoAdicional, ciclosAdicionais, novasConquistas) => {
         if (!loggedInUser) return;
-        
+
         try {
             const { error } = await supabase
                 .from('usuarios')
                 .update({
-                    tempo_total_foco: tempoTotalSegundos + tempoAdicional,
-                    ciclos_completos: ciclosCompletos + ciclosAdicionais,
+                    tempo_total_foco: tempoTotalRef.current + tempoAdicional,
+                    ciclos_completos: ciclosRef.current + ciclosAdicionais,
                     conquistas: novasConquistas,
                     ultimo_acesso: new Date()
                 })
                 .eq('id', loggedInUser.id);
-            
+
             if (error) throw error;
             await buscarRanking();
         } catch (error) {
@@ -76,138 +138,174 @@ function Pomodoro() {
         }
     };
 
-    const tocarSom = () => {
+    // --- Som (frequência muda conforme a fase) ---
+    const tocarSom = (frequencia = 880) => {
         try {
             const audioContext = new (window.AudioContext || window.webkitAudioContext)();
             const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
-            
+
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
-            
+
             oscillator.type = 'sine';
-            oscillator.frequency.value = 880;
-            gainNode.gain.value = 0.5;
-            
+            oscillator.frequency.value = frequencia;
+            gainNode.gain.value = 0.4;
+
             oscillator.start();
-            
-            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 2);
-            oscillator.stop(audioContext.currentTime + 2);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 1.6);
+            oscillator.stop(audioContext.currentTime + 1.6);
         } catch (error) {
             console.log("Não foi possível reproduzir o som");
         }
     };
 
-    const verificarConquistas = async () => {
-        const novosCiclos = ciclosCompletos + 1;
-        setCiclosCompletos(novosCiclos);
-
-        tocarSom();
-        alert('Tempo finalizado! Parabéns pelo foco!');
-
-        const tempoCicloEmSegundos = tempoPersonalizado.horas * 3600 +
-            tempoPersonalizado.minutos * 60 +
-            tempoPersonalizado.segundos;
-        
-        const novoTempoTotal = tempoTotalSegundos + tempoCicloEmSegundos;
-        setTempoTotalSegundos(novoTempoTotal);
-
-        const novasConquistas = { ...conquistas };
-
-        if (!conquistas.primeiroCiclo) {
-            novasConquistas.primeiroCiclo = true;
-            alert('Conquista desbloqueada: Primeiro Ciclo!');
+    // --- Notificação do navegador ---
+    const notificar = (titulo, corpo) => {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+            new Notification(titulo, { body: corpo, icon: '/vite.svg' });
         }
-
-        if (novosCiclos === 3 && !conquistas.tresCiclos) {
-            novasConquistas.tresCiclos = true;
-            alert('Conquista desbloqueada: 3 Ciclos Completos!');
-        }
-
-        const tempoEmSegundos = tempoPersonalizado.horas * 3600 +
-            tempoPersonalizado.minutos * 60 +
-            tempoPersonalizado.segundos;
-
-        if (tempoEmSegundos >= 3600 && !conquistas.umaHora) {
-            novasConquistas.umaHora = true;
-            alert('Conquista desbloqueada: 1 Hora de Foco!');
-        }
-        
-        if (tempoEmSegundos >= 7200 && !conquistas.duasHoras) {
-            novasConquistas.duasHoras = true;
-            alert('Conquista desbloqueada: 2 Horas de Foco!');
-        }
-        
-        if (tempoEmSegundos >= 18000 && !conquistas.cincoHoras) {
-            novasConquistas.cincoHoras = true;
-            alert('Conquista desbloqueada: 5 Horas de Foco!');
-        }
-
-        setConquistas(novasConquistas);
-        await atualizarUsuario(tempoCicloEmSegundos, 1, novasConquistas);
     };
 
+    // --- Conclusão de um foco: conquistas + persistência ---
+    const concluirFoco = () => {
+        const cfg = configRef.current;
+        const tempoCicloEmSegundos = cfg.foco * 60;
+        const novosCiclos = ciclosRef.current + 1;
+        setCiclosCompletos(novosCiclos);
+
+        const novoTempoTotal = tempoTotalRef.current + tempoCicloEmSegundos;
+        setTempoTotalSegundos(novoTempoTotal);
+
+        const atual = conquistasRef.current;
+        const novasConquistas = { ...atual };
+        const desbloqueadas = [];
+
+        if (!atual.primeiroCiclo) { novasConquistas.primeiroCiclo = true; desbloqueadas.push('Primeiro Ciclo'); }
+        if (novosCiclos >= 3 && !atual.tresCiclos) { novasConquistas.tresCiclos = true; desbloqueadas.push('3 Ciclos Completos'); }
+        if (novoTempoTotal >= 3600 && !atual.umaHora) { novasConquistas.umaHora = true; desbloqueadas.push('1 Hora de Foco'); }
+        if (novoTempoTotal >= 7200 && !atual.duasHoras) { novasConquistas.duasHoras = true; desbloqueadas.push('2 Horas de Foco'); }
+        if (novoTempoTotal >= 18000 && !atual.cincoHoras) { novasConquistas.cincoHoras = true; desbloqueadas.push('5 Horas de Foco'); }
+
+        setConquistas(novasConquistas);
+        desbloqueadas.forEach(c => addToast(`🏆 Conquista desbloqueada: ${c}!`, 'conquista'));
+
+        atualizarUsuario(tempoCicloEmSegundos, 1, novasConquistas);
+    };
+
+    // --- Transição de fase ao zerar o tempo ---
+    const avancarFase = () => {
+        setAtivo(false);
+        const cfg = configRef.current;
+
+        if (fase === 'foco') {
+            tocarSom(880);
+            concluirFoco();
+
+            const novoContador = pomodorosRef.current + 1;
+            setPomodorosNaSessao(novoContador);
+
+            const proximaEhLonga = novoContador % CICLOS_ATE_PAUSA_LONGA === 0;
+            const proximaFase = proximaEhLonga ? 'pausaLonga' : 'pausaCurta';
+            const info = FASES[proximaFase];
+
+            addToast(`✅ Foco concluído! Hora da ${info.label.toLowerCase()}.`, 'sucesso');
+            notificar('Foco concluído! 🎯', `Hora da ${info.label.toLowerCase()}. Respire fundo.`);
+            trocarFase(proximaFase, true);
+        } else {
+            tocarSom(660);
+            addToast('🎯 Pausa encerrada. Bora focar!', 'info');
+            notificar('Pausa encerrada ☕', 'Hora de voltar ao foco!');
+            trocarFase('foco', true);
+        }
+    };
+
+    // Troca a fase, ajusta o tempo e (opcionalmente) inicia automaticamente
+    const trocarFase = (novaFase, autoIniciar = false) => {
+        const cfg = configRef.current;
+        const minutos = cfg[novaFase];
+        const segundos = minutos * 60;
+        setFase(novaFase);
+        setDuracaoFaseSegundos(segundos);
+        setSegundosRestantes(segundos);
+        if (autoIniciar) {
+            setTimeout(() => setAtivo(true), 800);
+        }
+    };
+
+    // --- Loop do timer ---
     useEffect(() => {
         if (ativo) {
             intervaloRef.current = setInterval(() => {
-                setTempo(prevTempo => {
-                    let { horas, minutos, segundos } = prevTempo;
-
-                    if (horas === 0 && minutos === 0 && segundos === 0) {
+                setSegundosRestantes(prev => {
+                    if (prev <= 1) {
                         clearInterval(intervaloRef.current);
-                        setAtivo(false);
-                        verificarConquistas();
-                        return prevTempo;
+                        // avança fase no próximo tick para não colidir com o setState
+                        setTimeout(() => avancarFase(), 0);
+                        return 0;
                     }
-
-                    if (segundos > 0) {
-                        segundos--;
-                    } else {
-                        if (minutos > 0) {
-                            minutos--;
-                            segundos = 59;
-                        } else if (horas > 0) {
-                            horas--;
-                            minutos = 59;
-                            segundos = 59;
-                        }
-                    }
-
-                    return { horas, minutos, segundos };
+                    return prev - 1;
                 });
             }, 1000);
         }
 
         return () => {
-            if (intervaloRef.current) {
-                clearInterval(intervaloRef.current);
-            }
+            if (intervaloRef.current) clearInterval(intervaloRef.current);
         };
-    }, [ativo]);
+    }, [ativo, fase]);
+
+    // --- Controles ---
+    const pedirPermissaoNotificacao = () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    };
 
     const iniciar = () => {
-        if (tempo.horas === 0 && tempo.minutos === 0 && tempo.segundos === 0) {
-            alert("Defina um tempo primeiro!");
+        if (segundosRestantes === 0) {
+            addToast('Defina um tempo primeiro!', 'erro');
             return;
         }
+        pedirPermissaoNotificacao();
         setAtivo(true);
     };
 
-    const pausar = () => {
-        setAtivo(false);
-    };
+    const pausar = () => setAtivo(false);
 
     const resetar = () => {
         setAtivo(false);
-        setTempo({ horas: 0, minutos: 25, segundos: 0 });
+        setSegundosRestantes(duracaoFaseSegundos);
     };
 
-    const formatarTempo = () => {
-        const { horas, minutos, segundos } = tempo;
-        return `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+    const pularFase = () => {
+        setAtivo(false);
+        if (fase === 'foco') {
+            const proximaEhLonga = (pomodorosNaSessao + 1) % CICLOS_ATE_PAUSA_LONGA === 0;
+            trocarFase(proximaEhLonga ? 'pausaLonga' : 'pausaCurta');
+        } else {
+            trocarFase('foco');
+        }
     };
 
+    const selecionarFase = (novaFase) => {
+        setAtivo(false);
+        trocarFase(novaFase);
+    };
+
+    // --- Formatação ---
+    function formatarTempo(totalSegundos) {
+        const h = Math.floor(totalSegundos / 3600);
+        const m = Math.floor((totalSegundos % 3600) / 60);
+        const s = totalSegundos % 60;
+        const mm = m.toString().padStart(2, '0');
+        const ss = s.toString().padStart(2, '0');
+        return h > 0 ? `${h.toString().padStart(2, '0')}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    // --- Modais toggles ---
     const toggleFormulario = () => {
+        setTempoPersonalizado(config);
         setMostrarFormulario(!mostrarFormulario);
         setMostrarRanking(false);
     };
@@ -215,9 +313,7 @@ function Pomodoro() {
     const toggleRanking = async () => {
         setMostrarRanking(!mostrarRanking);
         setMostrarFormulario(false);
-        if (!mostrarRanking) {
-            await buscarRanking();
-        }
+        if (!mostrarRanking) await buscarRanking();
     };
 
     const toggleLoginCadastro = () => {
@@ -228,57 +324,56 @@ function Pomodoro() {
         setNome("");
     };
 
-    const handleTempoChange = (e) => {
+    const handleConfigChange = (e) => {
         const { name, value } = e.target;
-        setTempoPersonalizado(prev => ({
-            ...prev,
-            [name]: parseInt(value) || 0
-        }));
+        setTempoPersonalizado(prev => ({ ...prev, [name]: Math.max(1, parseInt(value) || 1) }));
     };
 
-    const aplicarTempoPersonalizado = (e) => {
+    const aplicarPreset = (preset) => {
+        setTempoPersonalizado({ foco: preset.foco, pausaCurta: preset.pausaCurta, pausaLonga: preset.pausaLonga });
+    };
+
+    const aplicarConfig = (e) => {
         e.preventDefault();
         setAtivo(false);
-        setTempo(tempoPersonalizado);
+        setConfig(tempoPersonalizado);
+        const segundos = tempoPersonalizado[fase] * 60;
+        setDuracaoFaseSegundos(segundos);
+        setSegundosRestantes(segundos);
         setMostrarFormulario(false);
+        addToast('⚙️ Configuração aplicada!', 'sucesso');
     };
 
+    // --- Auth ---
     const handleLogin = async (e) => {
         e.preventDefault();
         setLoading(true);
-        
         try {
             const { data, error } = await supabase
                 .from('usuarios')
                 .select('*')
                 .eq('email', email)
                 .single();
-            
-            if (error || !data) {
-                alert("Email ou senha incorretos!");
+
+            if (error || !data || data.senha !== senha) {
+                addToast('Email ou senha incorretos!', 'erro');
                 setLoading(false);
                 return;
             }
-            
-            if (data.senha !== senha) {
-                alert("Email ou senha incorretos!");
-                setLoading(false);
-                return;
-            }
-            
+
             setLoggedInUser(data);
             localStorage.setItem('user', JSON.stringify(data));
             setCiclosCompletos(data.ciclos_completos || 0);
             setTempoTotalSegundos(data.tempo_total_foco || 0);
             setConquistas(data.conquistas || conquistas);
-            
-            alert(`Bem-vindo de volta, ${data.nome}!`);
+
+            addToast(`👋 Bem-vindo de volta, ${data.nome}!`, 'sucesso');
             setMostrarLoginCadastro(false);
             setEmail("");
             setSenha("");
             await buscarRanking();
         } catch (error) {
-            alert("Erro ao fazer login");
+            addToast('Erro ao fazer login', 'erro');
         } finally {
             setLoading(false);
         }
@@ -287,26 +382,26 @@ function Pomodoro() {
     const handleCadastro = async (e) => {
         e.preventDefault();
         setLoading(true);
-        
+
         if (senha.length < 6) {
-            alert("A senha deve ter pelo menos 6 caracteres");
+            addToast('A senha deve ter pelo menos 6 caracteres', 'erro');
             setLoading(false);
             return;
         }
-        
+
         try {
             const { data: existingUser } = await supabase
                 .from('usuarios')
                 .select('email')
                 .eq('email', email)
                 .single();
-            
+
             if (existingUser) {
-                alert("Este email já está cadastrado!");
+                addToast('Este email já está cadastrado!', 'erro');
                 setLoading(false);
                 return;
             }
-            
+
             const novoUsuario = {
                 nome,
                 email,
@@ -323,26 +418,26 @@ function Pomodoro() {
                 data_cadastro: new Date(),
                 ultimo_acesso: new Date()
             };
-            
+
             const { data, error } = await supabase
                 .from('usuarios')
                 .insert([novoUsuario])
                 .select()
                 .single();
-            
+
             if (error) throw error;
-            
+
             setLoggedInUser(data);
             localStorage.setItem('user', JSON.stringify(data));
-            
-            alert(`Cadastro realizado com sucesso! Bem-vindo, ${nome}!`);
+
+            addToast(`🎉 Cadastro realizado! Bem-vindo, ${nome}!`, 'sucesso');
             setMostrarLoginCadastro(false);
             setEmail("");
             setSenha("");
             setNome("");
             await buscarRanking();
         } catch (error) {
-            alert("Erro ao cadastrar");
+            addToast('Erro ao cadastrar', 'erro');
         } finally {
             setLoading(false);
         }
@@ -351,13 +446,30 @@ function Pomodoro() {
     const handleLogout = () => {
         setLoggedInUser(null);
         localStorage.removeItem('user');
-        alert("Você saiu da sua conta!");
+        addToast('Você saiu da sua conta.', 'info');
     };
 
+    // --- Cálculos de render ---
     const rankingOrdenado = [...ranking].sort((a, b) => b.tempo_total_foco - a.tempo_total_foco);
+    const infoFase = FASES[fase];
+    const progresso = duracaoFaseSegundos > 0
+        ? (duracaoFaseSegundos - segundosRestantes) / duracaoFaseSegundos
+        : 0;
+    // Anel SVG
+    const raio = 130;
+    const circunferencia = 2 * Math.PI * raio;
+    const offset = circunferencia * (1 - progresso);
+    const temConquista = Object.values(conquistas).some(Boolean);
 
     return (
-        <div className="div-Pai">
+        <div className="div-Pai" data-fase={fase}>
+            {/* Toasts */}
+            <div className="toast-container">
+                {toasts.map(t => (
+                    <div key={t.id} className={`toast toast-${t.tipo}`}>{t.mensagem}</div>
+                ))}
+            </div>
+
             <div className="lado-esquerdo">
                 <div className="sidebar-content">
                     {!loggedInUser ? (
@@ -376,8 +488,14 @@ function Pomodoro() {
                             <h3>{loggedInUser.nome}</h3>
                             <p>{loggedInUser.email}</p>
                             <div className="user-stats">
-                                <p>Ciclos: {ciclosCompletos}</p>
-                                <p>Tempo: {Math.floor(tempoTotalSegundos / 60)} min</p>
+                                <div className="stat">
+                                    <span className="stat-num">{ciclosCompletos}</span>
+                                    <span className="stat-label">ciclos</span>
+                                </div>
+                                <div className="stat">
+                                    <span className="stat-num">{Math.floor(tempoTotalSegundos / 60)}</span>
+                                    <span className="stat-label">min focados</span>
+                                </div>
                             </div>
                             <button className="btn-logout" onClick={handleLogout}>
                                 🚪 Sair
@@ -388,54 +506,34 @@ function Pomodoro() {
             </div>
 
             <div className="lado-direito">
+                {/* Modal: Login / Cadastro */}
                 {mostrarLoginCadastro && (
-                    <div className="Borda-Super">
+                    <div className="Borda-Super" onClick={(e) => e.target === e.currentTarget && toggleLoginCadastro()}>
                         <div className="form-content">
                             <h3>{isCadastro ? "Criar Conta" : "Entrar"}</h3>
                             <form onSubmit={isCadastro ? handleCadastro : handleLogin}>
                                 {isCadastro && (
                                     <div className="input-group">
                                         <label>Nome</label>
-                                        <input
-                                            type="text"
-                                            value={nome}
-                                            onChange={(e) => setNome(e.target.value)}
-                                            placeholder="Digite seu nome"
-                                            className="login-input"
-                                            required
-                                        />
+                                        <input type="text" value={nome} onChange={(e) => setNome(e.target.value)}
+                                            placeholder="Digite seu nome" className="login-input" required />
                                     </div>
                                 )}
                                 <div className="input-group">
                                     <label>Email</label>
-                                    <input
-                                        type="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="Digite seu email"
-                                        className="login-input"
-                                        required
-                                    />
+                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="Digite seu email" className="login-input" required />
                                 </div>
                                 <div className="input-group">
                                     <label>Senha</label>
-                                    <input
-                                        type="password"
-                                        value={senha}
-                                        onChange={(e) => setSenha(e.target.value)}
+                                    <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)}
                                         placeholder={isCadastro ? "Mínimo 6 caracteres" : "Digite sua senha"}
-                                        className="login-input"
-                                        required
-                                    />
+                                        className="login-input" required />
                                 </div>
                                 <button type="submit" className="confirmar-btn" disabled={loading}>
                                     {loading ? "Carregando..." : (isCadastro ? "Cadastrar" : "Entrar")}
                                 </button>
-                                <button 
-                                    type="button" 
-                                    onClick={() => setIsCadastro(!isCadastro)}
-                                    className="cancelar-btn"
-                                >
+                                <button type="button" onClick={() => setIsCadastro(!isCadastro)} className="cancelar-btn">
                                     {isCadastro ? "Já tem conta? Faça login" : "Não tem conta? Cadastre-se"}
                                 </button>
                                 <button type="button" onClick={toggleLoginCadastro} className="cancelar-btn">
@@ -446,84 +544,79 @@ function Pomodoro() {
                     </div>
                 )}
 
+                {/* Modal: Configurar Timer */}
                 {mostrarFormulario && (
-                    <div className="Borda-Super">
-                        <form onSubmit={aplicarTempoPersonalizado} className="form-content">
+                    <div className="Borda-Super" onClick={(e) => e.target === e.currentTarget && toggleFormulario()}>
+                        <form onSubmit={aplicarConfig} className="form-content">
                             <h3>⏰ Configurar Timer</h3>
-                            <div className="input-group">
-                                <label>Horas</label>
-                                <select name="horas" value={tempoPersonalizado.horas} onChange={handleTempoChange}>
-                                    {Array.from({ length: 24 }, (_, i) => (
-                                        <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                    ))}
-                                </select>
+
+                            <div className="presets">
+                                {PRESETS.map(p => (
+                                    <button type="button" key={p.nome} className="preset-btn" onClick={() => aplicarPreset(p)}>
+                                        <strong>{p.nome}</strong>
+                                        <span>{p.foco} / {p.pausaCurta} / {p.pausaLonga}</span>
+                                    </button>
+                                ))}
                             </div>
 
-                            <div className="input-group">
-                                <label>Minutos</label>
-                                <select name="minutos" value={tempoPersonalizado.minutos} onChange={handleTempoChange}>
-                                    {Array.from({ length: 60 }, (_, i) => (
-                                        <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                    ))}
-                                </select>
+                            <div className="config-grid">
+                                <div className="input-group">
+                                    <label>🎯 Foco (min)</label>
+                                    <input type="number" name="foco" min="1" max="180"
+                                        value={tempoPersonalizado.foco} onChange={handleConfigChange} className="login-input" />
+                                </div>
+                                <div className="input-group">
+                                    <label>☕ Pausa curta (min)</label>
+                                    <input type="number" name="pausaCurta" min="1" max="60"
+                                        value={tempoPersonalizado.pausaCurta} onChange={handleConfigChange} className="login-input" />
+                                </div>
+                                <div className="input-group">
+                                    <label>🌿 Pausa longa (min)</label>
+                                    <input type="number" name="pausaLonga" min="1" max="60"
+                                        value={tempoPersonalizado.pausaLonga} onChange={handleConfigChange} className="login-input" />
+                                </div>
                             </div>
 
-                            <div className="input-group">
-                                <label>Segundos</label>
-                                <select name="segundos" value={tempoPersonalizado.segundos} onChange={handleTempoChange}>
-                                    {Array.from({ length: 60 }, (_, i) => (
-                                        <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <button type="submit" className="confirmar-btn">
-                                Aplicar Timer
-                            </button>
-                            <button type="button" onClick={toggleFormulario} className="cancelar-btn">
-                                Cancelar
-                            </button>
+                            <button type="submit" className="confirmar-btn">Aplicar</button>
+                            <button type="button" onClick={toggleFormulario} className="cancelar-btn">Cancelar</button>
                         </form>
                     </div>
                 )}
 
+                {/* Modal: Ranking */}
                 {mostrarRanking && (
-                    <div className="Borda-Super">
+                    <div className="Borda-Super" onClick={(e) => e.target === e.currentTarget && toggleRanking()}>
                         <div className="form-content">
-                            <h3>Ranking Mundial do Focus</h3>
+                            <h3>🏆 Ranking Mundial do Focus</h3>
                             {rankingOrdenado.length === 0 ? (
                                 <p style={{ textAlign: 'center', padding: '20px' }}>
-                                    Nenhum usuário no ranking ainda.<br/>
+                                    Nenhum usuário no ranking ainda.<br />
                                     Complete ciclos para aparecer aqui!
                                 </p>
                             ) : (
                                 <div className="ranking-list">
-                                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                    <table>
                                         <thead>
-                                            <tr style={{ borderBottom: '2px solid #ddd' }}>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Posição</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Usuário</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Email</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Tempo (minutos)</th>
-                                                <th style={{ padding: '10px', textAlign: 'left' }}>Ciclos</th>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Usuário</th>
+                                                <th>Minutos</th>
+                                                <th>Ciclos</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {rankingOrdenado.map((item, index) => (
-                                                <tr key={index} style={{ borderBottom: '1px solid #eee' }}>
-                                                    <td style={{ padding: '10px' }}>
-                                                        {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}º`}
-                                                    </td>
-                                                    <td style={{ padding: '10px' }}>{item.nome}</td>
-                                                    <td style={{ padding: '10px' }}>{item.email}</td>
-                                                    <td style={{ padding: '10px' }}>{Math.floor(item.tempo_total_foco / 60)}</td>
-                                                    <td style={{ padding: '10px' }}>{item.ciclos_completos}</td>
+                                                <tr key={index}>
+                                                    <td>{index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}º`}</td>
+                                                    <td>{item.nome}</td>
+                                                    <td>{Math.floor(item.tempo_total_foco / 60)}</td>
+                                                    <td>{item.ciclos_completos}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
                                     </table>
-                                    <div style={{ marginTop: '15px', textAlign: 'center', fontSize: '12px', color: '#666' }}>
-                                        Total de usuários no ranking: {rankingOrdenado.length}
+                                    <div className="ranking-total">
+                                        Total de usuários: {rankingOrdenado.length}
                                     </div>
                                 </div>
                             )}
@@ -534,16 +627,17 @@ function Pomodoro() {
                     </div>
                 )}
 
+                {/* Header */}
                 <div className="Container">
                     <div className="header-Content">
                         <h1 className="Focus">Focus Timer</h1>
                         {loggedInUser && (
                             <div className="Personalizar-manipulate">
                                 <button className="Personalizar" onClick={toggleFormulario}>
-                                    Configurar Timer
+                                    ⏰ Configurar
                                 </button>
                                 <button className="BotaoListar" onClick={toggleRanking}>
-                                    Ranking Mundial
+                                    🏆 Ranking
                                 </button>
                             </div>
                         )}
@@ -552,48 +646,82 @@ function Pomodoro() {
 
                 {loggedInUser ? (
                     <>
+                        {/* Abas de fase */}
+                        <div className="fase-tabs">
+                            {Object.entries(FASES).map(([key, info]) => (
+                                <button
+                                    key={key}
+                                    className={`fase-tab ${fase === key ? 'ativa' : ''}`}
+                                    onClick={() => selecionarFase(key)}
+                                >
+                                    {info.emoji} {info.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Timer com anel de progresso */}
+                        <div className="circulo-cont">
+                            <svg className="progress-ring" width="300" height="300" viewBox="0 0 300 300">
+                                <circle className="progress-ring-bg" cx="150" cy="150" r={raio} />
+                                <circle
+                                    className="progress-ring-fill"
+                                    cx="150" cy="150" r={raio}
+                                    stroke={infoFase.cor}
+                                    strokeDasharray={circunferencia}
+                                    strokeDashoffset={offset}
+                                />
+                            </svg>
+                            <div className="timer-info">
+                                <span className="fase-atual" style={{ color: infoFase.cor }}>
+                                    {infoFase.emoji} {infoFase.label}
+                                </span>
+                                <h1 id="display" className="h1-font">{formatarTempo(segundosRestantes)}</h1>
+                                <span className="ciclo-contador">
+                                    Ciclo {pomodorosNaSessao % CICLOS_ATE_PAUSA_LONGA + (fase === 'foco' ? 1 : 0)} de {CICLOS_ATE_PAUSA_LONGA}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Botões */}
+                        <div className="botao-superior">
+                            {!ativo ? (
+                                <button className="button1" onClick={iniciar}>▶ Iniciar</button>
+                            ) : (
+                                <button className="button2" onClick={pausar}>⏸ Pausar</button>
+                            )}
+                            <button className="button3" onClick={resetar}>↺ Resetar</button>
+                            <button className="button4" onClick={pularFase}>⏭ Pular</button>
+                        </div>
+
+                        {/* Resumo do usuário */}
                         <div className="welcome-message">
-                            <h1>Que bom que você está aqui, {loggedInUser.nome}!</h1>
-                            {ciclosCompletos > 0 && (
-                                <p>Ciclos completados: {ciclosCompletos}</p>
-                            )}
-                            {tempoTotalSegundos > 0 && (
-                                <p>Tempo total de foco: {Math.floor(tempoTotalSegundos / 60)} minutos</p>
-                            )}
-                            {(conquistas.primeiroCiclo || conquistas.tresCiclos || conquistas.umaHora || conquistas.duasHoras || conquistas.cincoHoras) && (
+                            <h1>Que bom que você está aqui, {loggedInUser.nome}! 👋</h1>
+                            <div className="resumo-stats">
+                                <div><strong>{ciclosCompletos}</strong> ciclos completados</div>
+                                <div><strong>{Math.floor(tempoTotalSegundos / 60)}</strong> minutos de foco</div>
+                            </div>
+                            {temConquista && (
                                 <div className="conquistas">
-                                    <h3>Conquistas Desbloqueadas</h3>
+                                    <h3>🏅 Conquistas Desbloqueadas</h3>
                                     <ul>
-                                        {conquistas.primeiroCiclo && <li>Primeiro Ciclo!</li>}
-                                        {conquistas.tresCiclos && <li>3 Ciclos Completos!</li>}
-                                        {conquistas.umaHora && <li>1 Hora de Foco!</li>}
-                                        {conquistas.duasHoras && <li>2 Horas de Foco!</li>}
-                                        {conquistas.cincoHoras && <li>5 Horas de Foco!</li>}
+                                        {conquistas.primeiroCiclo && <li>🎯 Primeiro Ciclo</li>}
+                                        {conquistas.tresCiclos && <li>🔥 3 Ciclos Completos</li>}
+                                        {conquistas.umaHora && <li>⏱️ 1 Hora de Foco</li>}
+                                        {conquistas.duasHoras && <li>💪 2 Horas de Foco</li>}
+                                        {conquistas.cincoHoras && <li>👑 5 Horas de Foco</li>}
                                     </ul>
                                 </div>
                             )}
                         </div>
-
-                        <div className="circulo-cont">
-                            <h1 id="display" className="h1-font">{formatarTempo()}</h1>
-                        </div>
-
-                        <div className="botao-superior">
-                            <button className="button1" onClick={iniciar}>Iniciar</button>
-                            <button className="button2" onClick={pausar}>Pausar</button>
-                            <button className="button3" onClick={resetar}>Resetar</button>
-                        </div>
                     </>
                 ) : (
-                    <div className="welcome-message">
-                        <h1>Bem-vindo ao Focus Timer!</h1>
-                        <p>Clique em "Entrar / Cadastrar" no menu lateral para começar</p>
-                        <p>Gerencie seu tempo, complete ciclos e ganhe conquistas!</p>
-                        <p>Participe do ranking mundial e veja seu progresso!</p>
-                        <br/>
-                        <p style={{ fontSize: '0.9rem', opacity: 0.8 }}>
-                            Crie sua conta e comece a focar agora mesmo!
-                        </p>
+                    <div className="welcome-message hero">
+                        <h1>Bem-vindo ao Focus Timer! 🎯</h1>
+                        <p>Use a técnica Pomodoro para focar melhor: cicle entre períodos de foco e pausas.</p>
+                        <p>Complete ciclos, ganhe conquistas e suba no ranking mundial.</p>
+                        <button className="btn-login" style={{ maxWidth: 280, margin: '1.5rem auto 0' }} onClick={toggleLoginCadastro}>
+                            Começar agora
+                        </button>
                     </div>
                 )}
             </div>
