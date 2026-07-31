@@ -84,18 +84,20 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
-  font-family: var(--font-body);
-  background: var(--color-gray-25);
-  color: var(--color-gray-700);
-  font-size: 15px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background: var(--color-gray-25);
+    color: var(--color-gray-700);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  color: var(--color-gray-950);
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-gray-950);
+  }
 }
 
 .display {
