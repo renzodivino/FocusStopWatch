@@ -1,16 +1,29 @@
-# React + Vite
+# Focus — Pomodoro para estudantes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Um cronômetro Pomodoro para estudantes — 25 minutos de cada vez, o semestre inteiro.
 
-Currently, two official plugins are available:
+Front-end em **React 19 + TypeScript + Tailwind CSS v4** (Vite). Design monocromático
+baseado no brief `Focus — Pomodoro for students.pdf`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Estrutura
 
-## React Compiler
+- **Landing** (`src/landing/`) — página de apresentação: hero com o anel, presets
+  nomeados, fila de estudo, quadro de constância.
+- **App** (`src/app/`) — o produto em si, em quatro abas:
+  - **Timer** — o anel, nome da rodada editável, modo silencioso (a sala escurece
+    durante o foco). Rodada interrompida não conta.
+  - **Fila** — tarefas estimadas em rodadas; a próxima está sempre no topo.
+  - **Estatísticas** — rodadas no semestre, dias seguidos e o quadro de constância
+    (12 semanas).
+  - **Ajustes** — presets (clássico: 25/10/15, 4 rodadas), som, notificações,
+    modo silencioso.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Persistência atual em `localStorage` (`focus:v1`). Back-end a definir.
 
-## Expanding the ESLint configuration
+## Rodando
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check + build de produção
+```
