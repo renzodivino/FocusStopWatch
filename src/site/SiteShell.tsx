@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LogoAnel } from './decor'
+import { useLenis } from './motion'
 
 export type Pagina = 'Home' | 'Method' | 'Pricing' | 'Get started'
 
@@ -20,11 +21,15 @@ interface SiteShellProps {
 }
 
 export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellProps) {
+  useLenis()
   return (
-    <div className="min-h-screen bg-white">
-      {/* navegação clara e fixa */}
-      <div className="sticky top-0 z-40 border-b border-gray-100 bg-white/85 backdrop-blur-lg">
-        <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-4">
+    <div className="min-h-screen">
+      {/* pílula de navegação flutuante */}
+      <div className="fixed inset-x-0 top-[18px] z-40 px-4">
+        <header
+          className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between gap-4 rounded-full border border-cream-200 pl-6 pr-3 shadow-m"
+          style={{ background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(28px)' }}
+        >
           <button
             onClick={() => setPagina('Home')}
             className="flex cursor-pointer items-center gap-2"
@@ -35,6 +40,7 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
               focus
             </span>
           </button>
+
           <nav className="hidden items-center gap-1 md:flex">
             {PAGINAS.map((p) => {
               const ativa = p === pagina
@@ -42,34 +48,50 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
                 <button
                   key={p}
                   onClick={() => setPagina(p)}
-                  className={`h-9 cursor-pointer whitespace-nowrap rounded-full px-4 text-[14px] transition-colors duration-150 ${
+                  className={`relative h-10 cursor-pointer whitespace-nowrap rounded-full px-4 text-[14px] transition-colors duration-150 ${
                     ativa
-                      ? 'bg-gray-100 font-semibold text-gray-950'
-                      : 'font-medium text-gray-600 hover:text-gray-950'
+                      ? 'font-semibold text-gray-950'
+                      : 'font-medium text-gray-600 hover:bg-cream-100 hover:text-gray-950'
                   }`}
                 >
                   {ROTULOS[p]}
+                  {ativa && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-blue-600"
+                    />
+                  )}
                 </button>
               )
             })}
           </nav>
-          <button
-            onClick={() => setPagina('Get started')}
-            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-gray-950 px-5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
-          >
-            Começar agora
-          </button>
+
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="hidden h-6 w-px bg-cream-200 md:block" />
+            <button
+              onClick={onComecar}
+              className="hidden h-10 cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium text-gray-950 transition-colors duration-150 hover:bg-cream-100 sm:inline-flex"
+            >
+              Entrar
+            </button>
+            <button
+              onClick={() => setPagina('Get started')}
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-gray-950 px-5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
+            >
+              Criar conta
+            </button>
+          </div>
         </header>
       </div>
 
-      <main className="px-3 pt-3 md:px-4 md:pt-4">{children}</main>
+      <main className="px-3 pt-[104px] md:px-4">{children}</main>
 
       {/* footer */}
-      <footer className="mx-3 mb-3 mt-14 rounded-[28px] bg-gray-950 px-8 pb-8 pt-14 text-white md:mx-4 md:mb-4 md:px-12">
+      <footer className="mx-3 mb-3 mt-14 overflow-hidden rounded-[28px] bg-gray-950 px-8 pt-14 text-white md:mx-4 md:mb-4 md:px-12">
         <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-14">
           <div className="max-w-[34ch]">
             <div className="flex items-center gap-2">
-              <LogoAnel cor="#5a8df0" />
+              <LogoAnel cor="#5a96f5" />
               <span className="display text-2xl font-bold leading-none tracking-[-0.02em]">focus</span>
             </div>
             <p className="mt-4 text-[15px] leading-[1.55] text-white/70">
@@ -134,6 +156,15 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
         </div>
         <div className="mx-auto mt-14 max-w-[1180px] border-t border-white/[0.14] pt-6 text-xs text-white/50">
           © 2026 Focus. Feito para quem tem 400 páginas até sexta.
+        </div>
+        {/* a palavra gigante cortada pela borda inferior */}
+        <div aria-hidden="true" className="relative mx-auto mt-10 max-w-[1180px]">
+          <div
+            className="display select-none font-extrabold leading-[0.76] text-white"
+            style={{ fontSize: '21vw', letterSpacing: '-0.05em', marginBottom: '-0.28em' }}
+          >
+            focus
+          </div>
         </div>
       </footer>
     </div>

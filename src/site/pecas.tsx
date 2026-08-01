@@ -116,7 +116,7 @@ function nivelDeterministico(i: number): number {
 
 export function Heatmap({
   semanas = 12,
-  linhas = 6,
+  linhas = 7,
   celula = 13,
   rotulo,
   className = '',
