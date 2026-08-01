@@ -120,7 +120,7 @@ export function Method({ setPagina: _setPagina }: { setPagina: (p: Pagina) => vo
       <Section apertada>
         <div
           className="mx-auto max-w-[1000px] rounded-[24px] px-8 py-16 text-center md:py-20"
-          style={{ background: 'linear-gradient(180deg, #e7f0fa 0%, #fbfcfe 100%)' }}
+          style={{ background: 'linear-gradient(180deg, #e6f2fb 0%, #fbfcfe 100%)' }}
         >
           <h2 className="headline text-[34px] text-gray-950 md:text-[42px]">Faça uma rodada agora</h2>
           <p className="mx-auto mt-4 max-w-[40ch] text-pretty text-[15.5px] leading-[1.6] text-gray-600">
