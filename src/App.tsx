@@ -7,44 +7,63 @@ import { Pricing } from './site/Pricing'
 import { Signup } from './site/Signup'
 import { FocusApp } from './app/FocusApp'
 
-type Rota = 'site' | 'app'
+/* Roteamento por hash: cada página do site tem URL própria; #app abre o timer */
+const HASH_POR_PAGINA: Record<Pagina, string> = {
+  Home: '',
+  Method: '#metodo',
+  Pricing: '#planos',
+  'Get started': '#comecar',
+}
+
+type Rota = { tipo: 'app' } | { tipo: 'site'; pagina: Pagina }
 
 function rotaAtual(): Rota {
-  return window.location.hash === '#app' ? 'app' : 'site'
+  switch (window.location.hash) {
+    case '#app':
+      return { tipo: 'app' }
+    case '#metodo':
+      return { tipo: 'site', pagina: 'Method' }
+    case '#planos':
+      return { tipo: 'site', pagina: 'Pricing' }
+    case '#comecar':
+      return { tipo: 'site', pagina: 'Get started' }
+    default:
+      return { tipo: 'site', pagina: 'Home' }
+  }
 }
 
 export default function App() {
   const [rota, setRota] = useState<Rota>(rotaAtual)
-  const [pagina, setPagina] = useState<Pagina>('Home')
 
   useEffect(() => {
-    const aoMudar = () => setRota(rotaAtual())
+    const aoMudar = () => {
+      setRota(rotaAtual())
+      window.scrollTo(0, 0)
+    }
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
   }, [])
 
-  useEffect(() => {
+  const setPagina = (p: Pagina) => {
+    window.location.hash = HASH_POR_PAGINA[p]
+    setRota({ tipo: 'site', pagina: p })
     window.scrollTo(0, 0)
-  }, [pagina, rota])
-
-  const irParaApp = () => {
-    window.location.hash = '#app'
   }
 
   const irParaSite = () => {
     window.location.hash = ''
   }
 
-  if (rota === 'app') {
+  if (rota.tipo === 'app') {
     return <FocusApp onVoltar={irParaSite} />
   }
 
   return (
-    <SiteShell pagina={pagina} setPagina={setPagina} onComecar={irParaApp}>
-      {pagina === 'Home' && <Home setPagina={setPagina} />}
-      {pagina === 'Method' && <Method setPagina={setPagina} />}
-      {pagina === 'Pricing' && <Pricing setPagina={setPagina} />}
-      {pagina === 'Get started' && <Signup />}
+    <SiteShell pagina={rota.pagina} setPagina={setPagina} onComecar={() => (window.location.hash = '#app')}>
+      {rota.pagina === 'Home' && <Home setPagina={setPagina} />}
+      {rota.pagina === 'Method' && <Method setPagina={setPagina} />}
+      {rota.pagina === 'Pricing' && <Pricing setPagina={setPagina} />}
+      {rota.pagina === 'Get started' && <Signup />}
     </SiteShell>
   )
 }
