@@ -1,9 +1,16 @@
 import type { ReactNode } from 'react'
-import { Botao } from '../components/Button'
+import { LogoAnel } from './decor'
 
 export type Pagina = 'Home' | 'Method' | 'Pricing' | 'Get started'
 
 export const PAGINAS: Pagina[] = ['Home', 'Method', 'Pricing', 'Get started']
+
+const ROTULOS: Record<Pagina, string> = {
+  Home: 'Produto',
+  Method: 'Método',
+  Pricing: 'Planos',
+  'Get started': 'Começar',
+}
 
 interface SiteShellProps {
   pagina: Pagina
@@ -14,56 +21,67 @@ interface SiteShellProps {
 
 export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellProps) {
   return (
-    <div className="site-mono min-h-screen bg-gray-25 p-4">
-      {/* pill de navegação — vidro escuro flutuante */}
-      <div className="sticky top-4 z-40">
-        <div className="rounded-full border border-white/[0.14] bg-[var(--surface-glass-dark)] backdrop-blur-lg">
-          <header className="flex items-center justify-between gap-6 py-3 pl-5 pr-3">
-            <span className="display text-[17px] font-semibold leading-none tracking-[0.01em] text-white">
+    <div className="min-h-screen bg-white">
+      {/* navegação clara e fixa */}
+      <div className="sticky top-0 z-40 border-b border-gray-100 bg-white/85 backdrop-blur-lg">
+        <header className="mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-6 py-4">
+          <button
+            onClick={() => setPagina('Home')}
+            className="flex cursor-pointer items-center gap-2"
+            aria-label="Ir para a página inicial"
+          >
+            <LogoAnel />
+            <span className="display text-[19px] font-bold leading-none tracking-[-0.02em] text-gray-950">
               focus
             </span>
-            <nav className="hidden items-center gap-0.5 rounded-full border border-[var(--border-glass)] bg-[var(--surface-glass)] p-1 backdrop-blur-lg md:flex">
-              {PAGINAS.map((p) => {
-                const ativa = p === pagina
-                return (
-                  <button
-                    key={p}
-                    onClick={() => setPagina(p)}
-                    className={`h-[34px] cursor-pointer whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors duration-150 ${
-                      ativa ? 'bg-white text-gray-950' : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                )
-              })}
-            </nav>
-            <div className="flex items-center gap-2">
-              <Botao variante="glass" tamanho="sm" seta onClick={() => setPagina('Get started')}>
-                Start studying
-              </Botao>
-            </div>
-          </header>
-        </div>
+          </button>
+          <nav className="hidden items-center gap-1 md:flex">
+            {PAGINAS.map((p) => {
+              const ativa = p === pagina
+              return (
+                <button
+                  key={p}
+                  onClick={() => setPagina(p)}
+                  className={`h-9 cursor-pointer whitespace-nowrap rounded-full px-4 text-[14px] transition-colors duration-150 ${
+                    ativa
+                      ? 'bg-gray-100 font-semibold text-gray-950'
+                      : 'font-medium text-gray-600 hover:text-gray-950'
+                  }`}
+                >
+                  {ROTULOS[p]}
+                </button>
+              )
+            })}
+          </nav>
+          <button
+            onClick={() => setPagina('Get started')}
+            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-gray-950 px-5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
+          >
+            Começar agora
+          </button>
+        </header>
       </div>
 
-      <main className="-mt-[72px]">{children}</main>
+      <main className="px-3 pt-3 md:px-4 md:pt-4">{children}</main>
 
       {/* footer */}
-      <footer className="mt-16 rounded-[32px] bg-gray-900 px-12 pb-8 pt-16 text-white">
-        <div className="flex flex-wrap justify-between gap-16">
+      <footer className="mx-3 mb-3 mt-14 rounded-[28px] bg-gray-950 px-8 pb-8 pt-14 text-white md:mx-4 md:mb-4 md:px-12">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-14">
           <div className="max-w-[34ch]">
-            <div className="display text-2xl font-semibold leading-none">focus</div>
+            <div className="flex items-center gap-2">
+              <LogoAnel cor="#5a8df0" />
+              <span className="display text-2xl font-bold leading-none tracking-[-0.02em]">focus</span>
+            </div>
             <p className="mt-4 text-[15px] leading-[1.55] text-white/70">
-              A Pomodoro clock built for students — 25 minutes at a time, all
-              term long.
+              Cronômetro Pomodoro para estudantes — 25 minutos por vez, o
+              semestre inteiro.
             </p>
           </div>
-          <div className="flex flex-wrap gap-16">
+          <div className="flex flex-wrap gap-14">
             <div>
-              <div className="eyebrow mb-4 text-white/50">Product</div>
+              <div className="eyebrow mb-4 text-white/50">Produto</div>
               <ul className="grid list-none gap-3 p-0">
-                {['Timer', 'Study queue', 'Statistics', 'Settings'].map((l) => (
+                {['Timer', 'Fila de estudo', 'Quadro de constância', 'Presets'].map((l) => (
                   <li key={l}>
                     <button
                       onClick={onComecar}
@@ -76,35 +94,46 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
               </ul>
             </div>
             <div>
-              <div className="eyebrow mb-4 text-white/50">Method</div>
+              <div className="eyebrow mb-4 text-white/50">Método</div>
               <ul className="grid list-none gap-3 p-0">
-                {['What is Pomodoro', 'For exam season', 'For thesis writing', 'Research'].map(
-                  (l) => (
-                    <li key={l}>
-                      <a href="#" className="text-[15px] text-white/70 transition-colors hover:text-white">
-                        {l}
-                      </a>
-                    </li>
-                  ),
-                )}
+                {[
+                  { rotulo: 'As quatro regras', destino: 'Method' as Pagina },
+                  { rotulo: 'Planos', destino: 'Pricing' as Pagina },
+                  { rotulo: 'Criar conta', destino: 'Get started' as Pagina },
+                ].map((l) => (
+                  <li key={l.rotulo}>
+                    <button
+                      onClick={() => setPagina(l.destino)}
+                      className="cursor-pointer text-[15px] text-white/70 transition-colors hover:text-white"
+                    >
+                      {l.rotulo}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
               <div className="eyebrow mb-4 text-white/50">Campus</div>
               <ul className="grid list-none gap-3 p-0">
-                {['Free for students', 'For study groups', 'hello@focus.study'].map((l) => (
-                  <li key={l}>
-                    <a href="#" className="text-[15px] text-white/70 transition-colors hover:text-white">
-                      {l}
-                    </a>
+                {['Grátis com e-mail acadêmico', 'Para grupos de estudo'].map((l) => (
+                  <li key={l} className="text-[15px] text-white/70">
+                    {l}
                   </li>
                 ))}
+                <li>
+                  <a
+                    href="mailto:hello@focus.study"
+                    className="text-[15px] text-white/70 transition-colors hover:text-white"
+                  >
+                    hello@focus.study
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
         </div>
-        <div className="mt-16 border-t border-white/[0.14] pt-6 text-xs text-white/50">
-          © 2026 Focus. Built for people who have to read 400 pages by Friday.
+        <div className="mx-auto mt-14 max-w-[1180px] border-t border-white/[0.14] pt-6 text-xs text-white/50">
+          © 2026 Focus. Feito para quem tem 400 páginas até sexta.
         </div>
       </footer>
     </div>

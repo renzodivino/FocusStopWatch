@@ -1,368 +1,679 @@
 import { useState } from 'react'
 import type { Pagina } from './SiteShell'
 import { Section } from './Section'
-import { SectionHeading } from '../components/SectionHeading'
-import { Card } from '../components/Card'
-import { StreakGrid } from '../components/StreakGrid'
 import { TaskRow } from '../components/TaskRow'
-import { PresetCard } from '../components/PresetCard'
-import { StepList } from '../components/StepList'
-import { Photo } from '../components/Photo'
-import { Botao, IconeBotao } from '../components/Button'
-import { Badge } from '../components/Badge'
-import { Stat } from '../components/Stat'
+import { Aneis, Azul, Doodle, Hl } from './decor'
+import { AnelEstatico, Barras, CartaoPreset, Chip, Heatmap } from './pecas'
 
-/* ---- Bloco 1: por que usar — conforto, acesso, certeza ---- */
-type Accent = 'focus' | 'short' | 'long'
-
-const REASONS: { tag: string; title: string; body: string; accent: Accent }[] = [
-  {
-    tag: 'Certeza',
-    title: 'Você sabe exatamente o que vai fazer',
-    body: 'Antes de começar, o bloco inteiro está na tela: quantas rodadas, quanto tempo de foco, quanto de descanso. Nada de decidir no meio do caminho.',
-    accent: 'focus',
-  },
-  {
-    tag: 'Conforto',
-    title: 'A tela trabalha a favor dos seus olhos',
-    body: 'Durante o foco a sala escurece, notificações somem e só o anel continua se movendo. Três horas de estudo não deveriam custar uma dor de cabeça.',
-    accent: 'long',
-  },
-  {
-    tag: 'Acesso',
-    title: 'Abre e começa. Sem configurar nada.',
-    body: 'O método clássico já vem pronto. Sem cadastro para testar, sem tutorial de dez telas, sem plano grátis com contagem regressiva.',
-    accent: 'short',
-  },
-]
-
-const ACCENTS: Record<Accent, { pill: string; barra: string }> = {
-  focus: { pill: 'bg-violet-50 text-violet-700', barra: 'var(--session-focus)' },
-  short: { pill: 'bg-gray-100 text-gray-700', barra: 'var(--session-short)' },
-  long: { pill: 'bg-gray-950 text-white', barra: 'var(--session-long)' },
-}
-
-function ReasonCard({ tag, title, body, accent }: (typeof REASONS)[number]) {
-  const a = ACCENTS[accent]
+/* ---- Hero: painel azul-claro com anéis tracejados e doodles ---- */
+function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
-    <Card variante="plain" interativo className="flex h-full flex-col p-8">
-      <span
-        className={`inline-flex h-7 items-center self-start rounded-full px-3 text-xs font-medium ${a.pill}`}
-      >
-        {tag}
-      </span>
-      <h3 className="display mt-6 text-pretty text-[19px] font-semibold leading-[1.28] tracking-tight text-gray-950">
-        {title}
-      </h3>
-      <p className="mt-3 text-pretty text-[15px] leading-[1.55] text-gray-500">{body}</p>
-      <span className="mt-auto block pt-8">
-        <span className="block h-1 w-14 rounded-full" style={{ background: a.barra }} />
-      </span>
-    </Card>
-  )
-}
+    <section
+      className="relative overflow-hidden rounded-[28px]"
+      style={{ background: 'linear-gradient(180deg, #e9f1fb 0%, #f4f2ea 70%, #fbfaf6 100%)' }}
+    >
+      <Aneis />
+      <Doodle forma="plus" tamanho={52} className="left-[8%] top-[16%] hidden md:block" />
+      <Doodle forma="bola" tamanho={22} className="left-[30%] top-[9%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-grass-500)" tamanho={30} className="right-[28%] top-[10%] hidden md:block" />
+      <Doodle forma="check" cor="var(--color-blue-600)" tamanho={44} className="right-[12%] top-[15%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-sun-400)" tamanho={54} className="bottom-[30%] left-[4%] hidden rotate-90 md:block" />
+      <Doodle forma="bola" cor="var(--color-rose-400)" tamanho={24} className="bottom-[26%] right-[6%] hidden md:block" />
 
-/* ---- Bloco 2: o anel do hero, como no PDF — estático, só o círculo e o número ---- */
-function HeroDial({ size = 300 }: { size?: number }) {
-  const stroke = 6
-  const r = (size - stroke) / 2
-  return (
-    <div className="relative" style={{ width: size, height: size }}>
-      <svg width={size} height={size} aria-hidden="true" className="block">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="#fff"
-          strokeWidth={stroke}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-        <span className="eyebrow text-white/70">Primeira rodada</span>
-        <span
-          className="digits font-medium text-white"
-          style={{ fontSize: Math.round(size * 0.24), lineHeight: 1 }}
-        >
-          25:00
-        </span>
-      </div>
-    </div>
-  )
-}
-
-function CenteredHero({ setPagina }: { setPagina: (p: Pagina) => void }) {
-  return (
-    <section className="relative overflow-hidden rounded-[32px] bg-gray-950 text-white">
-      <span
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(58% 46% at 50% 30%, rgba(255,255,255,.09), rgba(255,255,255,0) 72%)',
-        }}
-      />
-      <div className="relative flex flex-col items-center gap-16 px-12 pb-20 pt-36">
-        <div className="mx-auto max-w-[860px] text-center">
-          <h1
-            className="display m-0 text-balance font-medium text-white"
-            style={{ fontSize: 'clamp(48px, 5.6vw, 80px)', lineHeight: 1.06, letterSpacing: '-0.03em' }}
+      <div className="relative mx-auto max-w-[1180px] px-6 pb-16 pt-16 md:px-10 md:pt-20">
+        <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
+          <button
+            onClick={() => setPagina('Method')}
+            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-gray-200 bg-white py-1.5 pl-4 pr-1.5 shadow-xs transition-shadow hover:shadow-s"
           >
-            Vinte e cinco minutos são suficientes para começar.
+            <span className="text-[13.5px] font-semibold text-gray-950">Focus 1.0 está no ar</span>
+            <span className="inline-flex h-7 items-center rounded-full bg-sun-400 px-3 text-[12.5px] font-semibold text-gray-950">
+              Ver o método →
+            </span>
+          </button>
+
+          <h1 className="headline mt-8 text-[44px] text-gray-950 md:text-[72px]">
+            Onde estudante
+            <br />
+            <Hl>termina</Hl> <Azul>o que começa</Azul>
           </h1>
-          <p className="mx-auto mt-5 max-w-[56ch] text-pretty text-[17px] leading-[1.55] text-white/70">
+          <p className="mt-6 max-w-[52ch] text-pretty text-[16px] leading-[1.6] text-gray-600 md:text-[17px]">
             Focus é um cronômetro Pomodoro para estudantes. Você monta a rodada,
             dá um nome a ela e deixa o anel discutir com a sua atenção.
           </p>
+
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               onClick={() => setPagina('Get started')}
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-gray-950 transition-colors duration-150 hover:bg-white/85 active:scale-[0.985]"
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-gray-950 px-7 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
             >
-              Começar uma rodada
+              Começar agora
             </button>
             <button
               onClick={() => setPagina('Method')}
-              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-6 text-[15px] font-medium text-white transition-colors duration-150 hover:border-white/60 active:scale-[0.985]"
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white px-7 text-[15px] font-semibold text-gray-950 shadow-xs transition-colors duration-150 hover:bg-gray-50 active:scale-[0.985]"
             >
-              Como o método funciona ↗
+              Ver o método
             </button>
           </div>
-          <p className="mx-auto mt-10 max-w-[52ch] text-[15px] text-white/70">
-            Nada para configurar: 25 de foco, 10 de pausa, 15 depois de quatro
-            rodadas. O clássico já vem pronto.
-          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-gray-500">
+            <span>Grátis com e-mail acadêmico</span>
+            <span aria-hidden="true">·</span>
+            <span>Sem cartão</span>
+            <span aria-hidden="true">·</span>
+            <span>Funciona no navegador</span>
+          </div>
         </div>
-        <HeroDial />
+
+        {/* cartões flutuantes sobre os anéis */}
+        <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-m md:-rotate-1">
+            <div className="eyebrow text-gray-500">O método</div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <Chip tom="blue">25 foco</Chip>
+              <Chip>10 pausa</Chip>
+              <Chip tom="dark">15 longa</Chip>
+            </div>
+            <p className="mt-3 text-[13.5px] text-gray-600">Quatro rodadas, depois a longa.</p>
+          </div>
+          <div className="rounded-[18px] bg-sun-100 p-5 shadow-s md:translate-y-2">
+            <div className="flex items-center gap-2 text-[15px] font-bold text-gray-950">
+              <span className="text-grass-500">✓</span> A regra
+            </div>
+            <p className="mt-2 text-[13.5px] leading-[1.5] text-gray-600">
+              Se te interromperem, a rodada não conta. É a regra inteira.
+            </p>
+          </div>
+          <div className="rounded-[18px] bg-mint-100 p-5 shadow-s md:rotate-1">
+            <div className="eyebrow text-gray-500">Uma por rodada</div>
+            <div className="mt-1.5 text-[15px] font-bold text-gray-950">O resto espera na fila</div>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="h-1.5 w-14 rounded-full bg-gray-950" />
+              <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
+              <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
+              <span className="text-sm text-grass-500">✓</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )
 }
 
-/* ---- Bloco 3: presets nomeados, editáveis ---- */
-const SEED_PRESETS = [
-  { id: 1, name: 'Primeira rodada', focus: 25, short: 10, long: 15, rounds: 4, owner: 'Clássico' },
-  { id: 2, name: 'Véspera de prova', focus: 50, short: 10, long: 30, rounds: 3, owner: 'Seu preset' },
-  { id: 3, name: 'Leitura pesada', focus: 45, short: 15, long: 25, rounds: 2, owner: 'Seu preset' },
-]
-
-function PresetSection() {
-  const [presets, setPresets] = useState(SEED_PRESETS)
-  const [sel, setSel] = useState(1)
-  const chosen = presets.find((p) => p.id === sel) ?? presets[0]
+/* ---- Mockup de navegador: timer + fila ---- */
+function MockupNavegador() {
   return (
-    <Section tom="subtle" apertada>
-      <SectionHeading
-        empilhado
-        className="mx-auto mb-8 max-w-[760px] !items-center text-center"
-        eyebrow="Você no controle"
-        titulo="Dê nome ao seu tempo."
-        descricao="Monte o bloco, batize a rodada e salve. Na próxima vez você não decide nada — só aperta start."
-      />
-      <div className="grid gap-3.5 md:grid-cols-3">
-        {presets.map((p) => (
-          <PresetCard
-            key={p.id}
-            nome={p.name}
-            dono={p.owner}
-            foco={p.focus}
-            pausa={p.short}
-            longa={p.long}
-            rodadas={p.rounds}
-            editavel={p.id !== 1}
-            selecionado={p.id === sel}
-            onSelect={() => setSel(p.id)}
-            onRename={(n) => setPresets((ps) => ps.map((x) => (x.id === p.id ? { ...x, name: n } : x)))}
-          />
-        ))}
-      </div>
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <Badge tom="accent">Selecionado</Badge>
-        <span className="text-[15px] text-gray-700">
-          <strong className="font-semibold">{chosen.name}</strong> — {chosen.rounds} rodadas de{' '}
-          {chosen.focus} min, {chosen.short} min de descanso, {chosen.long} min no fim.
+    <div className="mx-auto max-w-[1000px] overflow-hidden rounded-[20px] border border-gray-200 bg-white shadow-l">
+      <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-3">
+        <span className="flex gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2.5 w-2.5 rounded-full bg-gray-200" />
+          ))}
         </span>
-        <span className="text-xs text-gray-500">Clique no nome para editar.</span>
+        <span className="text-[12.5px] text-gray-400">focus.study/timer</span>
+      </div>
+      <div className="grid items-center gap-10 px-8 py-10 md:grid-cols-[auto_1fr] md:px-14">
+        <div className="justify-self-center">
+          <AnelEstatico rotulo="Foco · Rodada 2 de 4" tempo="14:02" size={250} fracao={0.56} />
+        </div>
+        <div className="grid gap-3">
+          <TaskRow titulo="Ler Cap. 4 — Cinética" materia="Físico-Química" feitas={2} estimadas={4} ativa />
+          <TaskRow titulo="Lista 7" materia="Álgebra Linear" feitas={1} estimadas={3} />
+          <TaskRow titulo="Relatório de lab" materia="Biologia II" feitas={2} estimadas={2} concluida />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---- Prova social ---- */
+const UNIVERSIDADES = ['USP', 'UNICAMP', 'UFRJ', 'PUC', 'UFMG', 'UNESP', 'UFPE', 'UNB', 'MACKENZIE', 'INSPER', 'UFRGS', 'FGV']
+
+function ProvaSocial() {
+  return (
+    <Section apertada>
+      <div className="mx-auto max-w-[640px] text-center">
+        <div className="eyebrow text-gray-500">Em uso hoje</div>
+        <p className="mt-5 text-pretty text-[17px] leading-[1.6] text-gray-600">
+          Começou num grupo de estudo de três pessoas e virou rotina em doze
+          cidades. Nenhuma delas precisou de treinamento — o método é de 1987 e
+          a tela tem um botão.
+        </p>
+      </div>
+      <div className="mx-auto mt-10 flex max-w-[760px] flex-wrap items-center justify-center gap-x-12 gap-y-5">
+        {UNIVERSIDADES.map((u) => (
+          <span key={u} className="display text-[15px] font-semibold tracking-[0.06em] text-gray-400">
+            {u}
+          </span>
+        ))}
       </div>
     </Section>
   )
 }
 
-/* ---- Bloco 4: antes / depois ---- */
-function BeforeAfter() {
+/* ---- Números do método ---- */
+const NUMEROS = [
+  { valor: '1987', legenda: 'Ano em que Francesco Cirillo cronometrou o primeiro bloco' },
+  { valor: '25 min', legenda: 'O tamanho de rodada que virou padrão e nunca mudou' },
+  { valor: '1 tarefa', legenda: 'O que cabe em uma rodada, por definição' },
+]
+
+function NumerosDoMetodo() {
   return (
     <Section apertada>
-      <SectionHeading
-        empilhado
-        className="mx-auto max-w-[860px] !items-center text-center"
-        eyebrow="A diferença"
-        titulo="O mesmo dia, com e sem um cronômetro."
-      />
-      <div className="grid gap-3.5 md:grid-cols-2">
-        <Card variante="sunken" className="h-full p-10">
-          <div className="eyebrow text-gray-500">Sem Focus</div>
-          <ul className="mt-6 grid list-none gap-4 p-0">
-            {['"Vou estudar a tarde toda" — e a tarde toda vira duas horas picadas',
-              'Abre o material, abre o celular, perde o fio',
-              'No fim do dia você não sabe se rendeu',
-              'Culpa no domingo à noite'].map((x) => (
-              <li key={x} className="flex gap-3 text-[15px] leading-[1.55] text-gray-500">
-                <span className="text-gray-400">—</span>
-                {x}
-              </li>
+      <div className="grid gap-10 border-t border-gray-200 pt-14 md:grid-cols-3">
+        {NUMEROS.map((n) => (
+          <div key={n.valor} className="text-center">
+            <div className="headline text-[40px] text-gray-950">{n.valor}</div>
+            <p className="mx-auto mt-3 max-w-[24ch] text-[14px] leading-[1.5] text-gray-500">{n.legenda}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+/* ---- Bento: tudo que um semestre precisa ---- */
+type TileTom = 'sunSoft' | 'branco' | 'sunForte' | 'mint' | 'creme' | 'sky'
+
+const TILE_TONS: Record<TileTom, string> = {
+  sunSoft: 'bg-sun-100',
+  branco: 'border border-gray-200 bg-white',
+  sunForte: 'bg-sun-400',
+  mint: 'bg-mint-100',
+  creme: 'bg-cream-100',
+  sky: 'bg-sky-100',
+}
+
+function Tile({
+  tom,
+  tag,
+  titulo,
+  corpo,
+  extra,
+}: {
+  tom: TileTom
+  tag: string
+  titulo: string
+  corpo: string
+  extra?: React.ReactNode
+}) {
+  return (
+    <div className={`flex h-full flex-col rounded-[20px] p-7 ${TILE_TONS[tom]}`}>
+      <span className="inline-flex h-7 items-center self-start rounded-full bg-white/85 px-3 text-xs font-semibold text-gray-700 shadow-xs">
+        {tag}
+      </span>
+      <h3 className="display mt-4 text-pretty text-[20px] font-bold leading-[1.2] tracking-[-0.02em] text-gray-950">
+        {titulo}
+      </h3>
+      <p className="mt-2.5 text-pretty text-[14px] leading-[1.55] text-gray-600">{corpo}</p>
+      {extra && <div className="mt-auto pt-6">{extra}</div>}
+    </div>
+  )
+}
+
+function BentoSemestre() {
+  return (
+    <Section>
+      <div className="mx-auto max-w-[720px] text-center">
+        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
+          Tudo que um
+          <br />
+          <Hl>semestre</Hl> precisa
+        </h2>
+        <p className="mx-auto mt-5 max-w-[44ch] text-pretty text-[16px] leading-[1.6] text-gray-600">
+          Focus não promete que você vai estudar mais. Promete que você vai
+          saber o que está fazendo enquanto estuda.
+        </p>
+      </div>
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
+        <Tile
+          tom="sunSoft"
+          tag="Foco"
+          titulo="Um anel, um número"
+          corpo="Nada mais se mexe enquanto você trabalha. Sem badge, sem contador piscando, sem cor além do anel esvaziando."
+          extra={<Barras total={4} feitas={2} rotulo="2/4" />}
+        />
+        <Tile
+          tom="branco"
+          tag="Fila"
+          titulo="Uma tarefa por rodada"
+          corpo="O resto espera na lista, estimado em rodadas. Durante o foco não existe escolha a fazer — a próxima já está no topo."
+        />
+        <Tile
+          tom="sunForte"
+          tag="Registro"
+          titulo="Doze semanas"
+          corpo="Cada rodada concluída escurece um quadrado. Um semestre inteiro vira uma imagem, e os buracos ensinam tanto quanto as sequências."
+          extra={<Heatmap semanas={10} linhas={3} celula={9} />}
+        />
+        <Tile
+          tom="mint"
+          tag="Silêncio"
+          titulo="A sala escurece"
+          corpo="O app inteiro apaga quando a rodada começa, e volta quando ela termina."
+        />
+        <Tile
+          tom="branco"
+          tag="Presets"
+          titulo="Rodadas com nome"
+          corpo="Batize o bloco e salve para a próxima."
+        />
+        <Tile
+          tom="creme"
+          tag="Números"
+          titulo="Tempo por matéria"
+          corpo="Onde o semestre foi, sem autoengano."
+        />
+      </div>
+    </Section>
+  )
+}
+
+/* ---- Com e sem Focus: toggle ---- */
+const SEM_FOCUS = [
+  '"Vou estudar a tarde toda" — e a tarde vira duas horas picadas',
+  'Abre o material, abre o celular, perde o fio',
+  'No fim do dia você não sabe se rendeu',
+  'Culpa no domingo à noite',
+]
+
+const COM_FOCUS = [
+  'Oito rodadas planejadas antes de sentar',
+  'Uma tarefa por rodada — o resto espera na fila',
+  'O contador fecha o dia por você: 6 de 8',
+  'O quadro de constância mostra o mês inteiro',
+]
+
+function ComESem() {
+  const [comFocus, setComFocus] = useState(true)
+  return (
+    <Section tom="cream">
+      <div className="mx-auto max-w-[720px] text-center">
+        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
+          O mesmo dia, com e sem
+          <br />
+          <Hl>um cronômetro</Hl>
+        </h2>
+        <div className="mt-8 inline-flex rounded-full border border-gray-200 bg-white p-1.5 shadow-s">
+          {[
+            { rotulo: 'Sem Focus', valor: false },
+            { rotulo: 'Com Focus', valor: true },
+          ].map((op) => (
+            <button
+              key={op.rotulo}
+              onClick={() => setComFocus(op.valor)}
+              className={`h-10 cursor-pointer rounded-full px-6 text-[14px] font-semibold transition-colors duration-150 ${
+                comFocus === op.valor ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-950'
+              }`}
+            >
+              {op.rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto mt-10 max-w-[860px]">
+        {comFocus ? (
+          <div className="rounded-[24px] bg-gray-950 p-10 text-white md:p-12">
+            <ul className="grid list-none gap-5 p-0">
+              {COM_FOCUS.map((x) => (
+                <li key={x} className="flex gap-3 text-[15.5px] leading-[1.5] text-white/90">
+                  <span className="text-blue-400">✓</span>
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="rounded-[24px] border border-gray-200 bg-white p-10 md:p-12">
+            <ul className="grid list-none gap-5 p-0">
+              {SEM_FOCUS.map((x) => (
+                <li key={x} className="flex gap-3 text-[15.5px] leading-[1.5] text-gray-500">
+                  <span className="text-gray-400">—</span>
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+/* ---- Presets nomeados ---- */
+const PRESETS = [
+  { nome: 'Primeira rodada', eyebrow: 'Clássico', foco: 25, pausa: 10, longa: 15, rodadas: 4 },
+  { nome: 'Véspera de prova', eyebrow: 'Seu preset', foco: 50, pausa: 10, longa: 30, rodadas: 3 },
+  { nome: 'Leitura pesada', eyebrow: 'Seu preset', foco: 45, pausa: 15, longa: 25, rodadas: 2 },
+  { nome: 'Revisão rápida', eyebrow: 'Seu preset', foco: 15, pausa: 5, longa: 10, rodadas: 6 },
+]
+
+function PresetsNomeados() {
+  const [sel, setSel] = useState(0)
+  const p = PRESETS[sel]
+  return (
+    <Section>
+      <div className="mx-auto max-w-[640px] text-center">
+        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">Dê nome ao seu tempo</h2>
+        <p className="mt-5 text-pretty text-[15.5px] leading-[1.6] text-gray-600">
+          Monte o bloco, batize a rodada e salve. Na próxima vez você não decide
+          nada — só aperta start. Dar nome parece detalhe, mas é o que
+          transforma "vou estudar" em "vou fazer a primeira rodada", e uma
+          dessas frases você consegue começar.
+        </p>
+      </div>
+      <div className="mx-auto mt-14 grid max-w-[980px] items-center gap-12 md:grid-cols-2">
+        <div className="grid justify-items-start gap-3">
+          {PRESETS.map((x, i) => (
+            <button
+              key={x.nome}
+              onClick={() => setSel(i)}
+              className={`headline cursor-pointer text-left text-[30px] transition-colors duration-150 md:text-[38px] ${
+                i === sel ? 'text-gray-950' : 'text-gray-300 hover:text-gray-500'
+              }`}
+            >
+              {x.nome}
+            </button>
+          ))}
+        </div>
+        <CartaoPreset
+          eyebrow={p.eyebrow}
+          nome={p.nome}
+          foco={p.foco}
+          pausa={p.pausa}
+          longa={p.longa}
+          rodadas={p.rodadas}
+        />
+      </div>
+    </Section>
+  )
+}
+
+/* ---- Para quem é ---- */
+const PERFIS: { tom: TileTom; tag: string; titulo: string; corpo: string }[] = [
+  {
+    tom: 'sunForte',
+    tag: 'Vestibular',
+    titulo: 'Você estuda muito e rende pouco',
+    corpo:
+      'Oito horas na cadeira não são oito horas de estudo. Focus mede o que aconteceu de verdade, e o número no fim do dia costuma ser menor do que você imaginava — que é exatamente a informação que faltava.',
+  },
+  {
+    tom: 'branco',
+    tag: 'Graduação',
+    titulo: 'A matéria acumula mais rápido do que você lê',
+    corpo:
+      'Estime cada leitura em rodadas antes da semana começar. Quando a lista não cabe, você descobre na segunda e não na véspera da prova.',
+  },
+  {
+    tom: 'sky',
+    tag: 'TCC e pós',
+    titulo: 'Escrever exige blocos longos',
+    corpo:
+      'Rodadas de 45 ou 50 minutos com pausas de 15. Salve como preset, dê o nome do capítulo, e a sessão de amanhã começa sem negociação interna.',
+  },
+]
+
+function ParaQuem() {
+  return (
+    <Section apertada>
+      <div className="mx-auto max-w-[640px] text-center">
+        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
+          Para quem <Hl>é</Hl>
+        </h2>
+        <p className="mt-5 text-pretty text-[15.5px] leading-[1.6] text-gray-600">
+          Três situações diferentes, o mesmo problema: o tempo passa e você não
+          sabe onde ele foi.
+        </p>
+      </div>
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
+        {PERFIS.map((c) => (
+          <Tile key={c.tag} tom={c.tom} tag={c.tag} titulo={c.titulo} corpo={c.corpo} />
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+/* ---- O registro ---- */
+const LEGENDA = [
+  { rotulo: 'Quadrado claro:', texto: 'você abriu o app e não terminou nenhuma rodada' },
+  { rotulo: 'Quadrado escuro:', texto: 'seis rodadas ou mais — um dia cheio' },
+  { rotulo: 'Coluna vazia:', texto: 'uma semana que o seu calendário derrubou, e vale saber qual' },
+]
+
+function Registro() {
+  return (
+    <Section>
+      <div className="grid items-center gap-12 md:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
+            O registro que não
+            <br />
+            dá para discutir
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-pretty text-[15.5px] leading-[1.6] text-gray-600">
+            Cada rodada concluída escurece um quadrado. Um semestre inteiro vira
+            uma única imagem — e os buracos ensinam tanto quanto as sequências.
+          </p>
+          <div className="mt-8 flex gap-14">
+            <div>
+              <div className="headline text-[36px] text-gray-950">214</div>
+              <div className="mt-1 text-[13.5px] text-gray-500">Rodadas no semestre</div>
+            </div>
+            <div>
+              <div className="headline text-[36px] text-gray-950">11</div>
+              <div className="mt-1 text-[13.5px] text-gray-500">Dias seguidos</div>
+            </div>
+          </div>
+          <dl className="mt-8 grid gap-2.5">
+            {LEGENDA.map((l) => (
+              <div key={l.rotulo} className="text-[13.5px] leading-[1.5]">
+                <dt className="inline font-bold text-gray-950">{l.rotulo}</dt>{' '}
+                <dd className="inline text-gray-600">{l.texto}</dd>
+              </div>
             ))}
-          </ul>
-        </Card>
-        <Card variante="inverse" className="h-full p-10">
-          <div className="eyebrow text-white/50">Com Focus</div>
-          <ul className="mt-6 grid list-none gap-4 p-0">
-            {['Oito rodadas planejadas antes de sentar',
-              'Uma tarefa por rodada — o resto espera na fila',
-              'O contador fecha o dia por você: 6 de 8',
-              'O quadro de constância mostra o mês inteiro'].map((x) => (
-              <li key={x} className="flex gap-3 text-[15px] leading-[1.55] text-white/70">
-                <span className="text-violet-300">✓</span>
-                {x}
-              </li>
-            ))}
-          </ul>
-        </Card>
+          </dl>
+        </div>
+        <div className="rounded-[20px] border border-gray-200 bg-white p-8 shadow-m">
+          <Heatmap rotulo="Últimas 12 semanas · quanto mais escuro, mais rodadas" />
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+/* ---- Depoimentos ---- */
+const DEPOIMENTOS = [
+  {
+    texto:
+      'Parei de estudar por seis horas e comecei a estudar por oito rodadas. A segunda realmente acontece.',
+    nome: 'Marina Duarte',
+    papel: '3° ano, Química · São Paulo',
+    classes: 'bg-cream-50 border border-gray-200 text-gray-950',
+    papelClasses: 'text-gray-500',
+  },
+  {
+    texto:
+      'A parte difícil sempre foi começar. Vinte e cinco minutos é curto o bastante para eu não conseguir inventar desculpa.',
+    nome: 'Téo Amaral',
+    papel: 'Vestibulando · Curitiba',
+    classes: 'bg-sun-100 text-gray-950',
+    papelClasses: 'text-gray-500',
+  },
+  {
+    texto:
+      'Escrevi a dissertação em rodadas de cinquenta minutos, quatro por dia. O quadro de constância foi a única coisa que me convenceu de que eu estava avançando.',
+    nome: 'Júlia Sanches',
+    papel: 'Mestrado em História · Recife',
+    classes: 'bg-gray-950 text-white',
+    papelClasses: 'text-white/60',
+  },
+]
+
+function Depoimentos() {
+  return (
+    <Section tom="cream">
+      <div className="mx-auto max-w-[640px] text-center">
+        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
+          Quem já conta
+          <br />
+          em rodadas
+        </h2>
+      </div>
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
+        {DEPOIMENTOS.map((d) => (
+          <figure key={d.nome} className={`m-0 flex h-full flex-col rounded-[20px] p-8 ${d.classes}`}>
+            <blockquote className="display m-0 text-pretty text-[17px] font-semibold leading-[1.45] tracking-[-0.01em]">
+              {d.texto}
+            </blockquote>
+            <figcaption className="mt-auto pt-8">
+              <div className="text-[14px] font-bold">{d.nome}</div>
+              <div className={`mt-0.5 text-[12.5px] ${d.papelClasses}`}>{d.papel}</div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+/* ---- FAQ ---- */
+const FAQ = [
+  {
+    q: 'E se eu for interrompido no meio da rodada?',
+    a: 'A rodada não conta. Anote a distração numa linha, termine o tempo e resolva na pausa. A regra parece severa, mas o objetivo dela não é punir — é te mostrar quantas interrupções o seu dia realmente tem, o que costuma ser uma surpresa desagradável na primeira semana e uma informação útil na terceira.',
+  },
+  {
+    q: 'Vinte e cinco minutos é pouco para mim.',
+    a: 'Então mude. O clássico é o padrão, não uma regra: existem presets de 45 e 50 minutos, e quem escreve TCC quase sempre usa esses. O que não muda é a estrutura — bloco de foco, pausa curta, pausa longa depois de quatro rodadas.',
+  },
+  {
+    q: 'Preciso pagar para usar?',
+    a: 'Não. Com e-mail acadêmico o timer, a fila de estudo e o quadro de constância são gratuitos, sem contagem regressiva de teste e sem recurso que trava no meio da prova. O plano pago existe para estatísticas do semestre inteiro e para grupos.',
+  },
+  {
+    q: 'Funciona se eu estudo em grupo?',
+    a: 'Sim. Uma sala silenciosa compartilha só o cronômetro e as rodadas concluídas de cada pessoa — não há chat, câmera ou microfone. A ideia é a companhia da biblioteca, não uma reunião.',
+  },
+  {
+    q: 'Perco meu histórico se eu parar por um mês?',
+    a: 'Não. O quadro de constância guarda o semestre inteiro, buracos incluídos. Os buracos são parte do dado: eles mostram quais semanas do calendário te derrubam, e isso vale tanto quanto uma sequência longa.',
+  },
+  {
+    q: 'Isso não é só um cronômetro que já tem no celular?',
+    a: 'Um cronômetro conta o tempo. Focus conta rodadas por tarefa, guarda o bloco com nome, escurece a tela durante o foco e transforma o semestre em uma imagem. A diferença não é medir — é lembrar.',
+  },
+]
+
+function Perguntas() {
+  const [aberta, setAberta] = useState(0)
+  return (
+    <Section>
+      <div className="grid gap-12 md:grid-cols-[300px_1fr] md:gap-20">
+        <div className="md:sticky md:top-28 md:self-start">
+          <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
+            Perguntas
+            <br />
+            <Hl>honestas</Hl>
+          </h2>
+          <p className="mt-5 text-pretty text-[15px] leading-[1.6] text-gray-600">
+            As que a gente mais ouve, respondidas sem rodeio. Se a sua não está
+            aqui, escreva para{' '}
+            <a href="mailto:hello@focus.study" className="font-semibold text-blue-600 hover:underline">
+              hello@focus.study
+            </a>
+            .
+          </p>
+        </div>
+        <div>
+          {FAQ.map((item, i) => {
+            const ativa = i === aberta
+            return (
+              <div key={item.q} className="border-t border-gray-200 py-6 last:border-b">
+                <button
+                  onClick={() => setAberta(ativa ? -1 : i)}
+                  aria-expanded={ativa}
+                  className="flex w-full cursor-pointer items-center justify-between gap-6 text-left"
+                >
+                  <span className="display text-[19px] font-bold tracking-[-0.02em] text-gray-950">
+                    {item.q}
+                  </span>
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm transition-colors ${
+                      ativa ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    {ativa ? '×' : '+'}
+                  </span>
+                </button>
+                {ativa && (
+                  <p className="mt-4 max-w-[62ch] text-pretty text-[15.5px] leading-[1.65] text-gray-600">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+/* ---- CTA final: painel azul com doodles de contorno ---- */
+function CtaFinal({ setPagina }: { setPagina: (p: Pagina) => void }) {
+  return (
+    <Section tom="blue" className="text-center">
+      <Doodle forma="plus" contorno tamanho={54} className="left-[7%] top-[14%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-sun-400)" contorno tamanho={48} className="right-[6%] top-[10%] hidden -rotate-12 md:block" />
+      <Doodle forma="bola" cor="var(--color-rose-400)" contorno tamanho={26} className="bottom-[18%] left-[16%] hidden md:block" />
+      <Doodle forma="pilula" cor="var(--color-sun-400)" contorno tamanho={58} className="bottom-[8%] right-[13%] hidden md:block" />
+      <h2 className="headline mx-auto max-w-[16ch] text-[38px] text-white md:text-[56px]">
+        Comece a primeira rodada hoje
+      </h2>
+      <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[15.5px] leading-[1.6] text-white/85">
+        Grátis com e-mail de estudante. Leva menos tempo do que decidir o que
+        estudar.
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <button
+          onClick={() => setPagina('Get started')}
+          className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-gray-950 transition-colors duration-150 hover:bg-white/90 active:scale-[0.985]"
+        >
+          Criar minha conta
+        </button>
+        <button
+          onClick={() => setPagina('Pricing')}
+          className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full border border-white/40 px-7 text-[15px] font-semibold text-white transition-colors duration-150 hover:border-white hover:bg-white/10 active:scale-[0.985]"
+        >
+          Ver planos
+        </button>
       </div>
     </Section>
   )
 }
 
 /* ---- Página ---- */
-const FEATURES = [
-  { index: '01', title: 'O anel', description: 'Um círculo, um número. Nada mais se mexe enquanto você trabalha.', image: '/photos/anel.jpg' },
-  { index: '02', title: 'Fila de estudo', description: 'Estime cada tarefa em rodadas antes de começar.', image: '/photos/fila.jpg' },
-  { index: '03', title: 'Quadro de constância', description: 'Doze semanas de prova de que você apareceu.', image: '/photos/constancia.jpg' },
-  { index: '04', title: 'Modo silencioso', description: 'A sala escurece assim que a rodada começa.', image: '/photos/silencioso.jpg' },
-]
-
-const DAYS = Array.from({ length: 84 }, (_, i) => ({
-  data: `d-${i}`,
-  rodadas: [0, 2, 4, 6, 3, 8, 0, 5, 1, 7, 4, 0][i % 12],
-}))
-
 export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
-  const [slide, setSlide] = useState(0)
-  const feats = FEATURES.slice(slide).concat(FEATURES.slice(0, slide))
   return (
     <>
-      <CenteredHero setPagina={setPagina} />
-
-      <Section>
-        <SectionHeading
-          empilhado
-          className="mx-auto mb-8 max-w-[860px] !items-center text-center"
-          eyebrow="Por que usar"
-          titulo="Três motivos, nenhum deles sobre produtividade."
-          descricao="Focus não promete que você vai estudar mais. Promete que você vai saber o que está fazendo enquanto estuda."
-        />
-        <div className="grid gap-3.5 md:grid-cols-3">
-          {REASONS.map((r) => (
-            <ReasonCard key={r.tag} {...r} />
-          ))}
-        </div>
-      </Section>
-
-      <PresetSection />
-
-      <Section>
-        <div className="mx-auto max-w-[860px] text-center">
-          <SectionHeading
-            empilhado
-            className="mb-6 !items-center text-center"
-            eyebrow="Uma tarefa por rodada"
-            titulo="A fila decide por você."
-            descricao="Você estima cada tarefa em rodadas antes de sentar. Durante o foco não existe escolha a fazer — a próxima já está no topo da lista."
-          />
-          <Botao variante="secondary" onClick={() => setPagina('Method')}>
-            Ver as quatro regras
-          </Botao>
-        </div>
-        <Card variante="plain" className="mx-auto mt-10 max-w-[760px] text-left">
-          <div className="grid gap-3">
-            <TaskRow titulo="Ler Cap. 4 — Cinética" materia="Físico-Química" feitas={2} estimadas={4} ativa />
-            <TaskRow titulo="Lista 7" materia="Álgebra Linear" feitas={1} estimadas={3} />
-            <TaskRow titulo="Relatório de lab" materia="Biologia II" feitas={2} estimadas={2} concluida />
-          </div>
-        </Card>
-      </Section>
-
-      <BeforeAfter />
-
-      <Section tom="subtle" apertada>
-        <SectionHeading
-          empilhado
-          className="!items-center text-center"
-          titulo="O que tem dentro"
-          acoes={
-            <div className="flex gap-2">
-              <IconeBotao rotulo="Previous" onClick={() => setSlide((slide + 3) % 4)}>
-                ←
-              </IconeBotao>
-              <IconeBotao variante="solid" rotulo="Next" onClick={() => setSlide((slide + 1) % 4)}>
-                →
-              </IconeBotao>
-            </div>
-          }
-        />
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {feats.map((s) => (
-            <a key={s.title} href="#" className="group block text-inherit no-underline" onClick={(e) => e.preventDefault()}>
-              <Photo src={s.image} alt={s.title} ratio="1 / 1" zoom />
-              <h3 className="display mt-4 text-[19px] font-semibold leading-[1.28] tracking-tight text-gray-950 underline-offset-[3px] group-hover:underline">
-                {s.index} · {s.title}
-              </h3>
-              <p className="mt-2 max-w-[34ch] text-pretty text-[13.5px] leading-[1.55] text-gray-500">
-                {s.description}
-              </p>
-            </a>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <div className="mx-auto max-w-[860px] text-center">
-          <SectionHeading
-            empilhado
-            className="mb-8 !items-center text-center"
-            titulo="O registro que não dá para discutir"
-            descricao="Cada rodada concluída escurece um quadrado. Um semestre inteiro vira uma única imagem — e os buracos ensinam tanto quanto as sequências."
-          />
-          <div className="flex justify-center gap-16">
-            <Stat valor="214" rotulo="Rodadas no semestre" />
-            <Stat valor="11" rotulo="Dias seguidos" />
-          </div>
-        </div>
-        <Card variante="plain" className="mx-auto mt-10 max-w-[760px] p-8">
-          <StreakGrid celulas={DAYS} max={8} rotulo="Últimas 12 semanas · quanto mais escuro, mais rodadas" />
-        </Card>
-      </Section>
-
-      <Section tom="inverse" apertada>
-        <SectionHeading
-          inverso
-          empilhado
-          className="mx-auto mb-12 max-w-[860px] !items-center text-center"
-          eyebrow="Como funciona uma sessão"
-          titulo="Começa, trabalha, para. Depois repete."
-        />
-        <StepList
-          inverso
-          passos={[
-            { titulo: 'Escolha uma tarefa', descricao: 'Uma por rodada. O resto espera na fila.' },
-            { titulo: 'Trabalhe 25 minutos', descricao: 'Se te interromperem, a rodada não conta. É a regra inteira.' },
-            { titulo: 'Tire a pausa que você ganhou', descricao: 'Dez minutos fora, trinta depois de quatro rodadas.' },
-          ]}
-        />
-        <div className="mt-12 text-center">
-          <Botao variante="accent" tamanho="lg" seta onClick={() => setPagina('Get started')}>
-            Criar minha primeira rodada
-          </Botao>
-        </div>
-      </Section>
+      <Hero setPagina={setPagina} />
+      <div className="mt-16">
+        <MockupNavegador />
+      </div>
+      <ProvaSocial />
+      <NumerosDoMetodo />
+      <BentoSemestre />
+      <ComESem />
+      <PresetsNomeados />
+      <ParaQuem />
+      <Registro />
+      <Depoimentos />
+      <Perguntas />
+      <CtaFinal setPagina={setPagina} />
     </>
   )
 }
