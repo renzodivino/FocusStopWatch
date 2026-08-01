@@ -18,43 +18,43 @@
   --color-gray-700: #3a3a37;
   --color-gray-800: #232322;
   --color-gray-900: #141414;
-  --color-gray-950: #0e0e0d;
+  --color-gray-950: #0b0b0a;
 
-  /* Azul royal — a cor primária da marca */
-  --color-blue-50: #eef4fe;
-  --color-blue-100: #dce9fd;
-  --color-blue-200: #b9d2fb;
-  --color-blue-300: #8ab1f6;
-  --color-blue-400: #5a8df0;
-  --color-blue-500: #2f6beb;
-  --color-blue-600: #1657e5;
-  --color-blue-700: #0f44c0;
-  --color-blue-800: #0c3697;
-  --color-blue-900: #0a2a75;
+  /* Azul royal — cor primária da marca; valores amostrados do PDF */
+  --color-blue-50: #ecf3ff;
+  --color-blue-100: #d5e5ff;
+  --color-blue-200: #b3d0fd;
+  --color-blue-300: #8ebaff;
+  --color-blue-400: #5a96f5;
+  --color-blue-500: #2f7bff;
+  --color-blue-600: #1560e8;
+  --color-blue-700: #104ec6;
+  --color-blue-800: #0f4ab4;
+  --color-blue-900: #08337d;
 
-  /* Amarelo marca-texto + pastéis de apoio */
-  --color-sun-100: #fdf3d8;
-  --color-sun-200: #fbe9b5;
-  --color-sun-300: #ffdf8a;
-  --color-sun-400: #ffd666;
-  --color-sun-500: #ffca45;
+  /* Amarelo marca-texto + pastéis de apoio — valores amostrados do PDF */
+  --color-sun-100: #fbf3d5;
+  --color-sun-200: #fff1cc;
+  --color-sun-300: #ffe199;
+  --color-sun-400: #ffd166;
+  --color-sun-500: #ffd166;
   --color-cream-50: #fbf8f2;
-  --color-cream-100: #f6f1e7;
+  --color-cream-100: #f8f4ec;
   --color-cream-200: #efe7d6;
-  --color-mint-100: #e3f1e7;
-  --color-sky-100: #e7f0fa;
+  --color-mint-100: #e4f3e8;
+  --color-sky-100: #e6f2fb;
   --color-rose-400: #f07089;
   --color-amber-400: #f4a62a;
   --color-grass-500: #3cab6d;
 
   /* Alias: componentes antigos usam violet-* — agora rendem o azul da marca */
-  --color-violet-50: #eef4fe;
-  --color-violet-100: #dce9fd;
-  --color-violet-300: #8ab1f6;
-  --color-violet-500: #2f6beb;
-  --color-violet-600: #1657e5;
-  --color-violet-700: #0f44c0;
-  --color-violet-900: #0a2a75;
+  --color-violet-50: #ecf3ff;
+  --color-violet-100: #d5e5ff;
+  --color-violet-300: #8ebaff;
+  --color-violet-500: #2f7bff;
+  --color-violet-600: #1560e8;
+  --color-violet-700: #104ec6;
+  --color-violet-900: #08337d;
 
   --radius-xs: 6px;
   --radius-s: 10px;
@@ -64,10 +64,10 @@
   --radius-2xl: 36px;
   --radius-shell: 32px;
 
-  --shadow-xs: 0 1px 2px rgba(14, 14, 13, 0.05);
-  --shadow-s: 0 2px 6px rgba(14, 14, 13, 0.06), 0 1px 2px rgba(14, 14, 13, 0.04);
-  --shadow-m: 0 8px 24px rgba(14, 14, 13, 0.08), 0 2px 6px rgba(14, 14, 13, 0.04);
-  --shadow-l: 0 20px 48px rgba(14, 14, 13, 0.12), 0 4px 12px rgba(14, 14, 13, 0.06);
+  --shadow-xs: 0 1px 2px rgba(11, 11, 10, 0.05);
+  --shadow-s: 0 2px 6px rgba(11, 11, 10, 0.06), 0 1px 2px rgba(11, 11, 10, 0.04);
+  --shadow-m: 0 8px 24px rgba(11, 11, 10, 0.08), 0 2px 6px rgba(11, 11, 10, 0.04);
+  --shadow-l: 0 20px 48px rgba(11, 11, 10, 0.12), 0 4px 12px rgba(11, 11, 10, 0.06);
 
   --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -84,11 +84,11 @@
 
   --surface-glass: rgba(255, 255, 255, 0.14);
   --surface-glass-strong: rgba(255, 255, 255, 0.72);
-  --surface-glass-dark: rgba(14, 14, 13, 0.42);
+  --surface-glass-dark: rgba(11, 11, 10, 0.42);
   --border-glass: rgba(255, 255, 255, 0.3);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(14, 14, 13, 0.18);
-  --scrim-bottom: linear-gradient(to top, rgba(14, 14, 13, 0.78) 0%, rgba(14, 14, 13, 0.34) 38%, rgba(14, 14, 13, 0) 72%);
-  --scrim-full: linear-gradient(to bottom, rgba(14, 14, 13, 0.42) 0%, rgba(14, 14, 13, 0.18) 45%, rgba(14, 14, 13, 0.62) 100%);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(11, 11, 10, 0.18);
+  --scrim-bottom: linear-gradient(to top, rgba(11, 11, 10, 0.78) 0%, rgba(11, 11, 10, 0.34) 38%, rgba(11, 11, 10, 0) 72%);
+  --scrim-full: linear-gradient(to bottom, rgba(11, 11, 10, 0.42) 0%, rgba(11, 11, 10, 0.18) 45%, rgba(11, 11, 10, 0.62) 100%);
   --photo-fallback: linear-gradient(135deg, #c9c8c3 0%, #e2e0dc 45%, #a1a19c 100%);
   --photo-fallback-accent: linear-gradient(150deg, var(--color-blue-300) 0%, var(--color-blue-600) 60%, var(--color-blue-900) 100%);
 }

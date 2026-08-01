@@ -85,7 +85,14 @@ export function AnelEstatico({
             strokeDashoffset={circ * (1 - fracao)}
           />
         </g>
-        <circle cx={pino.x} cy={pino.y} r={espessura * 0.42} fill="var(--color-blue-700)" />
+        <circle
+          cx={pino.x}
+          cy={pino.y}
+          r={espessura * 0.4}
+          fill="#fff"
+          stroke="var(--color-blue-600)"
+          strokeWidth={Math.max(2, espessura * 0.22)}
+        />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
         <span className="eyebrow text-gray-500">{rotulo}</span>
@@ -100,14 +107,8 @@ export function AnelEstatico({
   )
 }
 
-/* Heatmap do quadro de constância — 12 colunas (semanas), tons de azul */
-const NIVEIS_HEAT = [
-  'var(--color-gray-100)',
-  'var(--color-blue-100)',
-  'var(--color-blue-300)',
-  'var(--color-blue-500)',
-  'var(--color-blue-800)',
-]
+/* Heatmap do quadro de constância — 12 colunas (semanas), tons amostrados do PDF */
+const NIVEIS_HEAT = ['#ededeb', '#d5e5ff', '#8ebaff', '#2f7bff', '#0f4ab4']
 
 function nivelDeterministico(i: number): number {
   return [1, 3, 2, 4, 0, 2, 3, 1, 4, 2, 0, 3, 2, 1, 4, 3, 0, 2, 4, 1, 3, 2, 4, 0][i % 24]

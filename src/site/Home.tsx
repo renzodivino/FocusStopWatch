@@ -10,7 +10,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <section
       className="relative overflow-hidden rounded-[28px]"
-      style={{ background: 'linear-gradient(180deg, #e9f1fb 0%, #f4f2ea 70%, #fbfaf6 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #e7f2fb 0%, #eff6f9 55%, #fdfbf7 100%)' }}
     >
       <Aneis />
       <Doodle forma="plus" tamanho={52} className="left-[8%] top-[16%] hidden md:block" />
@@ -27,12 +27,12 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
             className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-gray-200 bg-white py-1.5 pl-4 pr-1.5 shadow-xs transition-shadow hover:shadow-s"
           >
             <span className="text-[13.5px] font-semibold text-gray-950">Focus 1.0 está no ar</span>
-            <span className="inline-flex h-7 items-center rounded-full bg-sun-400 px-3 text-[12.5px] font-semibold text-gray-950">
+            <span className="inline-flex h-7 items-center rounded-full bg-sun-200 px-3 text-[12.5px] font-semibold text-gray-950">
               Ver o método →
             </span>
           </button>
 
-          <h1 className="headline mt-8 text-[44px] text-gray-950 md:text-[72px]">
+          <h1 className="headline mt-8 text-[44px] text-gray-950 md:text-[80px]">
             Onde estudante
             <br />
             <Hl>termina</Hl> <Azul>o que começa</Azul>
@@ -68,7 +68,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
         {/* cartões flutuantes sobre os anéis */}
         <div className="mt-14 grid gap-4 md:grid-cols-3">
-          <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-m md:-rotate-1">
+          <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-m">
             <div className="eyebrow text-gray-500">O método</div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Chip tom="blue">25 foco</Chip>
@@ -77,7 +77,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
             </div>
             <p className="mt-3 text-[13.5px] text-gray-600">Quatro rodadas, depois a longa.</p>
           </div>
-          <div className="rounded-[18px] bg-sun-100 p-5 shadow-s md:translate-y-2">
+          <div className="rounded-[18px] bg-sun-100 p-5 shadow-s">
             <div className="flex items-center gap-2 text-[15px] font-bold text-gray-950">
               <span className="text-grass-500">✓</span> A regra
             </div>
@@ -85,7 +85,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
               Se te interromperem, a rodada não conta. É a regra inteira.
             </p>
           </div>
-          <div className="rounded-[18px] bg-mint-100 p-5 shadow-s md:rotate-1">
+          <div className="rounded-[18px] bg-mint-100 p-5 shadow-s">
             <div className="eyebrow text-gray-500">Uma por rodada</div>
             <div className="mt-1.5 text-[15px] font-bold text-gray-950">O resto espera na fila</div>
             <div className="mt-3 flex items-center gap-2">
@@ -120,7 +120,6 @@ function MockupNavegador() {
         <div className="grid gap-3">
           <TaskRow titulo="Ler Cap. 4 — Cinética" materia="Físico-Química" feitas={2} estimadas={4} ativa />
           <TaskRow titulo="Lista 7" materia="Álgebra Linear" feitas={1} estimadas={3} />
-          <TaskRow titulo="Relatório de lab" materia="Biologia II" feitas={2} estimadas={2} concluida />
         </div>
       </div>
     </div>
@@ -141,7 +140,7 @@ function ProvaSocial() {
           a tela tem um botão.
         </p>
       </div>
-      <div className="mx-auto mt-10 flex max-w-[760px] flex-wrap items-center justify-center gap-x-12 gap-y-5">
+      <div className="mx-auto mt-10 grid max-w-[820px] grid-cols-3 gap-x-6 gap-y-6 text-center sm:grid-cols-6">
         {UNIVERSIDADES.map((u) => (
           <span key={u} className="display text-[15px] font-semibold tracking-[0.06em] text-gray-400">
             {u}
@@ -178,7 +177,7 @@ function NumerosDoMetodo() {
 type TileTom = 'sunSoft' | 'branco' | 'sunForte' | 'mint' | 'creme' | 'sky'
 
 const TILE_TONS: Record<TileTom, string> = {
-  sunSoft: 'bg-sun-100',
+  sunSoft: 'bg-sun-200',
   branco: 'border border-gray-200 bg-white',
   sunForte: 'bg-sun-400',
   mint: 'bg-mint-100',
@@ -315,7 +314,7 @@ function ComESem() {
       </div>
       <div className="mx-auto mt-10 max-w-[860px]">
         {comFocus ? (
-          <div className="rounded-[24px] bg-gray-950 p-10 text-white md:p-12">
+          <div className="rounded-[24px] bg-gray-900 p-10 text-white md:p-12">
             <ul className="grid list-none gap-5 p-0">
               {COM_FOCUS.map((x) => (
                 <li key={x} className="flex gap-3 text-[15.5px] leading-[1.5] text-white/90">
@@ -492,7 +491,7 @@ const DEPOIMENTOS = [
       'Parei de estudar por seis horas e comecei a estudar por oito rodadas. A segunda realmente acontece.',
     nome: 'Marina Duarte',
     papel: '3° ano, Química · São Paulo',
-    classes: 'bg-cream-50 border border-gray-200 text-gray-950',
+    classes: 'bg-cream-100 border border-gray-200 text-gray-950',
     papelClasses: 'text-gray-500',
   },
   {
@@ -500,7 +499,7 @@ const DEPOIMENTOS = [
       'A parte difícil sempre foi começar. Vinte e cinco minutos é curto o bastante para eu não conseguir inventar desculpa.',
     nome: 'Téo Amaral',
     papel: 'Vestibulando · Curitiba',
-    classes: 'bg-sun-100 text-gray-950',
+    classes: 'bg-sun-200 text-gray-950',
     papelClasses: 'text-gray-500',
   },
   {

@@ -95,7 +95,7 @@ export function Signup() {
           {/* preview da rodada */}
           <div
             className="flex flex-col items-center justify-center gap-8 rounded-[24px] px-8 py-12"
-            style={{ background: 'linear-gradient(180deg, #e7f0fa 0%, #fbfcfe 100%)' }}
+            style={{ background: 'linear-gradient(180deg, #e6f2fb 0%, #fbfcfe 100%)' }}
           >
             <AnelEstatico rotulo="Pronto" tempo="25:00" size={220} />
             <CartaoPreset eyebrow="Clássico" nome="Primeira rodada" foco={25} pausa={10} longa={15} rodadas={4} className="w-full max-w-[380px]" />
