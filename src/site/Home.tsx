@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
 import type { Pagina } from './SiteShell'
 import { Section } from './Section'
 import { TaskRow } from '../components/TaskRow'
 import { Aneis, Azul, Doodle, Hl } from './decor'
+import { Parallax, Reveal } from './motion'
 import { AnelEstatico, Barras, CartaoPreset, Chip, Heatmap } from './pecas'
 
 /* ---- Hero: painel azul-claro com anéis tracejados e doodles ---- */
@@ -10,29 +12,36 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <section
       className="relative overflow-hidden rounded-[28px]"
-      style={{ background: 'linear-gradient(180deg, #e7f2fb 0%, #eff6f9 55%, #fdfbf7 100%)' }}
+      style={{ background: 'linear-gradient(180deg, var(--color-sky-100) 0%, #eff6f9 55%, var(--color-cream-50) 100%)' }}
     >
       <Aneis />
-      <Doodle forma="plus" tamanho={52} className="left-[8%] top-[16%] hidden md:block" />
-      <Doodle forma="bola" tamanho={22} className="left-[30%] top-[9%] hidden md:block" />
-      <Doodle forma="fatia" cor="var(--color-grass-500)" tamanho={30} className="right-[28%] top-[10%] hidden md:block" />
-      <Doodle forma="check" cor="var(--color-blue-600)" tamanho={44} className="right-[12%] top-[15%] hidden md:block" />
-      <Doodle forma="fatia" cor="var(--color-sun-400)" tamanho={54} className="bottom-[30%] left-[4%] hidden rotate-90 md:block" />
-      <Doodle forma="bola" cor="var(--color-rose-400)" tamanho={24} className="bottom-[26%] right-[6%] hidden md:block" />
+      {/* nove confetes em porcentagem — três cheios, o resto pequeno */}
+      <Doodle forma="plus" tamanho={46} className="absolute left-[8%] top-[16%] hidden md:block" />
+      <Doodle forma="bola" tamanho={22} className="absolute left-[30%] top-[9%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-grass-500)" tamanho={28} className="absolute right-[28%] top-[10%] hidden md:block" />
+      <Doodle forma="check" cor="var(--color-blue-600)" tamanho={44} className="absolute right-[12%] top-[15%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-sun-300)" tamanho={42} className="absolute bottom-[30%] left-[4%] hidden rotate-90 md:block" />
+      <Doodle forma="bola" cor="var(--color-rose-400)" tamanho={24} className="absolute bottom-[26%] right-[6%] hidden md:block" />
+      <Doodle forma="pilula" cor="var(--color-sun-300)" tamanho={30} className="absolute left-[16%] top-[42%] hidden lg:block" />
+      <Doodle forma="bola" cor="var(--color-blue-300)" tamanho={20} className="absolute right-[20%] top-[46%] hidden lg:block" />
+      <Doodle forma="plus" cor="var(--color-rose-400)" tamanho={22} className="absolute bottom-[14%] left-[24%] hidden lg:block" />
 
       <div className="relative mx-auto max-w-[1180px] px-6 pb-16 pt-16 md:px-10 md:pt-20">
-        <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
+        <div className="mx-auto flex max-w-[1080px] flex-col items-center text-center">
           <button
             onClick={() => setPagina('Method')}
             className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-gray-200 bg-white py-1.5 pl-4 pr-1.5 shadow-xs transition-shadow hover:shadow-s"
           >
             <span className="text-[13.5px] font-semibold text-gray-950">Focus 1.0 está no ar</span>
-            <span className="inline-flex h-7 items-center rounded-full bg-sun-200 px-3 text-[12.5px] font-semibold text-gray-950">
+            <span className="inline-flex h-7 items-center rounded-full bg-sun-100 px-3 text-[12.5px] font-semibold text-gray-950">
               Ver o método →
             </span>
           </button>
 
-          <h1 className="headline mt-8 text-[44px] text-gray-950 md:text-[80px]">
+          <h1
+            className="headline mt-8 text-gray-950"
+            style={{ fontSize: 'clamp(46px, 7.4vw, 104px)', lineHeight: 0.98, letterSpacing: '-0.05em' }}
+          >
             Onde estudante
             <br />
             <Hl>termina</Hl> <Azul>o que começa</Azul>
@@ -66,35 +75,41 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
           </div>
         </div>
 
-        {/* cartões flutuantes sobre os anéis */}
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
-          <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-m">
-            <div className="eyebrow text-gray-500">O método</div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Chip tom="blue">25 foco</Chip>
-              <Chip>10 pausa</Chip>
-              <Chip tom="dark">15 longa</Chip>
+        {/* cartões flutuantes sobre os anéis — inclinação leve + parallax */}
+        <div className="mt-14 grid items-start gap-4 md:grid-cols-3">
+          <Parallax forca={0.1} teto={96}>
+            <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-l md:-rotate-2">
+              <div className="eyebrow text-gray-500">O método</div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Chip tom="blue">25 foco</Chip>
+                <Chip>10 pausa</Chip>
+                <Chip tom="dark">15 longa</Chip>
+              </div>
+              <p className="mt-3 text-[13.5px] text-gray-600">Quatro rodadas, depois a longa.</p>
             </div>
-            <p className="mt-3 text-[13.5px] text-gray-600">Quatro rodadas, depois a longa.</p>
-          </div>
-          <div className="rounded-[18px] bg-sun-100 p-5 shadow-s">
-            <div className="flex items-center gap-2 text-[15px] font-bold text-gray-950">
-              <span className="text-grass-500">✓</span> A regra
+          </Parallax>
+          <Parallax forca={0.16} teto={120}>
+            <div className="rounded-[18px] bg-sun-100 p-5 shadow-l md:translate-y-3 md:rotate-1">
+              <div className="flex items-center gap-2 text-[15px] font-bold text-gray-950">
+                <span className="text-grass-500">✓</span> A regra
+              </div>
+              <p className="mt-2 text-[13.5px] leading-[1.5]" style={{ color: 'var(--color-sun-900)' }}>
+                Se te interromperem, a rodada não conta. É a regra inteira.
+              </p>
             </div>
-            <p className="mt-2 text-[13.5px] leading-[1.5] text-gray-600">
-              Se te interromperem, a rodada não conta. É a regra inteira.
-            </p>
-          </div>
-          <div className="rounded-[18px] bg-mint-100 p-5 shadow-s">
-            <div className="eyebrow text-gray-500">Uma por rodada</div>
-            <div className="mt-1.5 text-[15px] font-bold text-gray-950">O resto espera na fila</div>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="h-1.5 w-14 rounded-full bg-gray-950" />
-              <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
-              <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
-              <span className="text-sm text-grass-500">✓</span>
+          </Parallax>
+          <Parallax forca={0.12} teto={104}>
+            <div className="rounded-[18px] bg-mint-100 p-5 shadow-l md:rotate-2">
+              <div className="eyebrow text-gray-500">Uma por rodada</div>
+              <div className="mt-1.5 text-[15px] font-bold text-gray-950">O resto espera na fila</div>
+              <div className="mt-3 flex items-center gap-2">
+                <span className="h-1.5 w-14 rounded-full bg-gray-950" />
+                <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
+                <span className="h-1.5 flex-1 rounded-full bg-gray-300/70" />
+                <span className="text-sm text-grass-500">✓</span>
+              </div>
             </div>
-          </div>
+          </Parallax>
         </div>
       </div>
     </section>
@@ -132,17 +147,17 @@ const UNIVERSIDADES = ['USP', 'UNICAMP', 'UFRJ', 'PUC', 'UFMG', 'UNESP', 'UFPE',
 function ProvaSocial() {
   return (
     <Section apertada>
-      <div className="mx-auto max-w-[640px] text-center">
+      <Reveal className="mx-auto max-w-[640px] text-center">
         <div className="eyebrow text-gray-500">Em uso hoje</div>
         <p className="mt-5 text-pretty text-[17px] leading-[1.6] text-gray-600">
           Começou num grupo de estudo de três pessoas e virou rotina em doze
           cidades. Nenhuma delas precisou de treinamento — o método é de 1987 e
           a tela tem um botão.
         </p>
-      </div>
+      </Reveal>
       <div className="mx-auto mt-10 grid max-w-[820px] grid-cols-3 gap-x-6 gap-y-6 text-center sm:grid-cols-6">
         {UNIVERSIDADES.map((u) => (
-          <span key={u} className="display text-[15px] font-semibold tracking-[0.06em] text-gray-400">
+          <span key={u} className="display text-[15px] font-bold uppercase tracking-[0.06em] text-gray-600">
             {u}
           </span>
         ))}
@@ -177,9 +192,9 @@ function NumerosDoMetodo() {
 type TileTom = 'sunSoft' | 'branco' | 'sunForte' | 'mint' | 'creme' | 'sky'
 
 const TILE_TONS: Record<TileTom, string> = {
-  sunSoft: 'bg-sun-200',
+  sunSoft: 'bg-sun-100',
   branco: 'border border-gray-200 bg-white',
-  sunForte: 'bg-sun-400',
+  sunForte: 'bg-sun-300',
   mint: 'bg-mint-100',
   creme: 'bg-cream-100',
   sky: 'bg-sky-100',
@@ -199,7 +214,7 @@ function Tile({
   extra?: React.ReactNode
 }) {
   return (
-    <div className={`flex h-full flex-col rounded-[20px] p-7 ${TILE_TONS[tom]}`}>
+    <div className={`flex flex-col rounded-[20px] p-7 ${TILE_TONS[tom]}`}>
       <span className="inline-flex h-7 items-center self-start rounded-full bg-white/85 px-3 text-xs font-semibold text-gray-700 shadow-xs">
         {tag}
       </span>
@@ -215,7 +230,7 @@ function Tile({
 function BentoSemestre() {
   return (
     <Section>
-      <div className="mx-auto max-w-[720px] text-center">
+      <Reveal className="mx-auto max-w-[720px] text-center">
         <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
           Tudo que um
           <br />
@@ -225,8 +240,8 @@ function BentoSemestre() {
           Focus não promete que você vai estudar mais. Promete que você vai
           saber o que está fazendo enquanto estuda.
         </p>
-      </div>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
+      </Reveal>
+      <div className="mt-12 grid items-start gap-4 md:grid-cols-3">
         <Tile
           tom="sunSoft"
           tag="Foco"
@@ -354,7 +369,7 @@ function PresetsNomeados() {
   const p = PRESETS[sel]
   return (
     <Section>
-      <div className="mx-auto max-w-[640px] text-center">
+      <Reveal className="mx-auto max-w-[640px] text-center">
         <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">Dê nome ao seu tempo</h2>
         <p className="mt-5 text-pretty text-[15.5px] leading-[1.6] text-gray-600">
           Monte o bloco, batize a rodada e salve. Na próxima vez você não decide
@@ -362,7 +377,7 @@ function PresetsNomeados() {
           transforma "vou estudar" em "vou fazer a primeira rodada", e uma
           dessas frases você consegue começar.
         </p>
-      </div>
+      </Reveal>
       <div className="mx-auto mt-14 grid max-w-[980px] items-center gap-12 md:grid-cols-2">
         <div className="grid justify-items-start gap-3">
           {PRESETS.map((x, i) => (
@@ -370,7 +385,7 @@ function PresetsNomeados() {
               key={x.nome}
               onClick={() => setSel(i)}
               className={`headline cursor-pointer text-left text-[30px] transition-colors duration-150 md:text-[38px] ${
-                i === sel ? 'text-gray-950' : 'text-gray-300 hover:text-gray-500'
+                i === sel ? 'text-gray-950' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               {x.nome}
@@ -418,7 +433,7 @@ const PERFIS: { tom: TileTom; tag: string; titulo: string; corpo: string }[] = [
 function ParaQuem() {
   return (
     <Section apertada>
-      <div className="mx-auto max-w-[640px] text-center">
+      <Reveal className="mx-auto max-w-[640px] text-center">
         <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
           Para quem <Hl>é</Hl>
         </h2>
@@ -426,7 +441,7 @@ function ParaQuem() {
           Três situações diferentes, o mesmo problema: o tempo passa e você não
           sabe onde ele foi.
         </p>
-      </div>
+      </Reveal>
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {PERFIS.map((c) => (
           <Tile key={c.tag} tom={c.tom} tag={c.tag} titulo={c.titulo} corpo={c.corpo} />
@@ -499,7 +514,7 @@ const DEPOIMENTOS = [
       'A parte difícil sempre foi começar. Vinte e cinco minutos é curto o bastante para eu não conseguir inventar desculpa.',
     nome: 'Téo Amaral',
     papel: 'Vestibulando · Curitiba',
-    classes: 'bg-sun-200 text-gray-950',
+    classes: 'bg-sun-100 text-gray-950',
     papelClasses: 'text-gray-500',
   },
   {
@@ -515,13 +530,13 @@ const DEPOIMENTOS = [
 function Depoimentos() {
   return (
     <Section tom="cream">
-      <div className="mx-auto max-w-[640px] text-center">
+      <Reveal className="mx-auto max-w-[640px] text-center">
         <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
           Quem já conta
           <br />
           em rodadas
         </h2>
-      </div>
+      </Reveal>
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {DEPOIMENTOS.map((d) => (
           <figure key={d.nome} className={`m-0 flex h-full flex-col rounded-[20px] p-8 ${d.classes}`}>
@@ -567,55 +582,91 @@ const FAQ = [
   },
 ]
 
+function ItemFaq({
+  pergunta,
+  resposta,
+  ativa,
+  onToggle,
+}: {
+  pergunta: string
+  resposta: string
+  ativa: boolean
+  onToggle: () => void
+}) {
+  const corpoRef = useRef<HTMLDivElement>(null)
+  const [altura, setAltura] = useState(0)
+  useEffect(() => {
+    if (corpoRef.current) setAltura(corpoRef.current.scrollHeight)
+  }, [ativa])
+  return (
+    <div className="border-t border-gray-200 py-6 last:border-b">
+      <button
+        onClick={onToggle}
+        aria-expanded={ativa}
+        className="flex w-full cursor-pointer items-center justify-between gap-6 text-left"
+      >
+        <span className="display text-[19px] font-bold tracking-[-0.02em] text-gray-950">
+          {pergunta}
+        </span>
+        <span
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-[220ms] ${
+            ativa ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-700'
+          }`}
+        >
+          <Plus
+            size={15}
+            strokeWidth={2.5}
+            className={`transition-transform duration-[220ms] ease-[var(--ease-standard)] ${
+              ativa ? 'rotate-45' : ''
+            }`}
+          />
+        </span>
+      </button>
+      <div
+        ref={corpoRef}
+        className="overflow-hidden transition-all duration-[420ms] ease-[var(--ease-out-soft)]"
+        style={{ maxHeight: ativa ? altura : 0, opacity: ativa ? 1 : 0 }}
+      >
+        <p className="mt-4 max-w-[62ch] text-pretty text-[15.5px] leading-[1.65] text-gray-600">
+          {resposta}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function Perguntas() {
   const [aberta, setAberta] = useState(0)
   return (
     <Section>
       <div className="grid gap-12 md:grid-cols-[300px_1fr] md:gap-20">
         <div className="md:sticky md:top-28 md:self-start">
-          <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
-            Perguntas
-            <br />
-            <Hl>honestas</Hl>
-          </h2>
-          <p className="mt-5 text-pretty text-[15px] leading-[1.6] text-gray-600">
-            As que a gente mais ouve, respondidas sem rodeio. Se a sua não está
-            aqui, escreva para{' '}
-            <a href="mailto:hello@focus.study" className="font-semibold text-blue-600 hover:underline">
-              hello@focus.study
-            </a>
-            .
-          </p>
+          <Reveal>
+            <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
+              Perguntas
+              <br />
+              <Hl>honestas</Hl>
+            </h2>
+            <p className="mt-5 text-pretty text-[15px] leading-[1.6] text-gray-600">
+              As que a gente mais ouve, respondidas sem rodeio. Se a sua não está
+              aqui, escreva para{' '}
+              <a href="mailto:hello@focus.study" className="font-semibold text-blue-600 hover:underline">
+                hello@focus.study
+              </a>
+              .
+            </p>
+          </Reveal>
         </div>
         <div>
-          {FAQ.map((item, i) => {
-            const ativa = i === aberta
-            return (
-              <div key={item.q} className="border-t border-gray-200 py-6 last:border-b">
-                <button
-                  onClick={() => setAberta(ativa ? -1 : i)}
-                  aria-expanded={ativa}
-                  className="flex w-full cursor-pointer items-center justify-between gap-6 text-left"
-                >
-                  <span className="display text-[19px] font-bold tracking-[-0.02em] text-gray-950">
-                    {item.q}
-                  </span>
-                  <span
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm transition-colors ${
-                      ativa ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-700'
-                    }`}
-                  >
-                    {ativa ? '×' : '+'}
-                  </span>
-                </button>
-                {ativa && (
-                  <p className="mt-4 max-w-[62ch] text-pretty text-[15.5px] leading-[1.65] text-gray-600">
-                    {item.a}
-                  </p>
-                )}
-              </div>
-            )
-          })}
+          {FAQ.map((item, i) => (
+            <ItemFaq
+              key={item.q}
+              pergunta={item.q}
+              resposta={item.a}
+              ativa={i === aberta}
+              onToggle={() => setAberta(i === aberta ? -1 : i)}
+            />
+          ))}
         </div>
       </div>
     </Section>
@@ -626,14 +677,14 @@ function Perguntas() {
 function CtaFinal({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <Section tom="blue" className="text-center">
-      <Doodle forma="plus" contorno tamanho={54} className="left-[7%] top-[14%] hidden md:block" />
-      <Doodle forma="fatia" cor="var(--color-sun-400)" contorno tamanho={48} className="right-[6%] top-[10%] hidden -rotate-12 md:block" />
-      <Doodle forma="bola" cor="var(--color-rose-400)" contorno tamanho={26} className="bottom-[18%] left-[16%] hidden md:block" />
-      <Doodle forma="pilula" cor="var(--color-sun-400)" contorno tamanho={58} className="bottom-[8%] right-[13%] hidden md:block" />
+      <Doodle forma="plus" contorno tamanho={54} className="absolute left-[7%] top-[14%] hidden md:block" />
+      <Doodle forma="fatia" cor="var(--color-sun-300)" contorno tamanho={48} className="absolute right-[6%] top-[10%] hidden -rotate-12 md:block" />
+      <Doodle forma="bola" cor="var(--color-rose-400)" contorno tamanho={26} className="absolute bottom-[18%] left-[16%] hidden md:block" />
+      <Doodle forma="pilula" cor="var(--color-sun-300)" contorno tamanho={58} className="absolute bottom-[8%] right-[13%] hidden md:block" />
       <h2 className="headline mx-auto max-w-[16ch] text-[38px] text-white md:text-[56px]">
         Comece a primeira rodada hoje
       </h2>
-      <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[15.5px] leading-[1.6] text-white/85">
+      <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[15.5px] leading-[1.6] text-white">
         Grátis com e-mail de estudante. Leva menos tempo do que decidir o que
         estudar.
       </p>
@@ -660,9 +711,9 @@ export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <>
       <Hero setPagina={setPagina} />
-      <div className="mt-16">
+      <Reveal className="mt-16">
         <MockupNavegador />
-      </div>
+      </Reveal>
       <ProvaSocial />
       <NumerosDoMetodo />
       <BentoSemestre />

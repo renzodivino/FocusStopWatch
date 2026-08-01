@@ -1,10 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-/* Peças decorativas do design novo — marca-texto, palavra azul,
+/* Peças decorativas do design — marca-texto, palavra azul,
    doodles geométricos e os anéis tracejados do hero. */
 
+/* Marca-texto atrás de uma palavra do título (geometria no .mark do CSS) */
 export function Hl({ children }: { children: ReactNode }) {
-  return <mark className="hl">{children}</mark>
+  return (
+    <span className="mark">
+      <span className="mark-bg" aria-hidden="true" />
+      <span className="mark-word">{children}</span>
+    </span>
+  )
 }
 
 export function Azul({ children }: { children: ReactNode }) {
@@ -40,16 +46,17 @@ interface DoodleProps {
   style?: CSSProperties
 }
 
+/* Confete geométrico chapado — sempre decorativo, posicione pelo className */
 export function Doodle({
   forma,
-  cor = 'var(--color-amber-400)',
+  cor = 'var(--color-sun-500)',
   contorno = false,
   tamanho = 40,
   className = '',
   style,
 }: DoodleProps) {
   const traco = contorno
-    ? { stroke: '#0e0e0d', strokeWidth: 7, strokeLinejoin: 'round' as const }
+    ? { stroke: '#0b0b0a', strokeWidth: 7, strokeLinejoin: 'round' as const }
     : {}
   return (
     <svg
@@ -57,7 +64,7 @@ export function Doodle({
       height={tamanho}
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className={`pointer-events-none absolute ${className}`}
+      className={`pointer-events-none ${className}`}
       style={style}
     >
       {forma === 'plus' && <path d="M36 10h28v26h26v28H64v26H36V64H10V36h26z" fill={cor} {...traco} />}
