@@ -7,6 +7,7 @@ import { Pricing } from './site/Pricing'
 import { Signup } from './site/Signup'
 import { Login } from './site/Login'
 import { FocusApp } from './app/FocusApp'
+import { irAoTopo } from './site/motion'
 
 /* Roteamento por hash: cada página do site tem URL própria; #app abre o timer */
 const HASH_POR_PAGINA: Record<Pagina, string> = {
@@ -42,7 +43,7 @@ export default function App() {
   useEffect(() => {
     const aoMudar = () => {
       setRota(rotaAtual())
-      window.scrollTo(0, 0)
+      irAoTopo()
     }
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
@@ -51,7 +52,7 @@ export default function App() {
   const setPagina = (p: Pagina) => {
     window.location.hash = HASH_POR_PAGINA[p]
     setRota({ tipo: 'site', pagina: p })
-    window.scrollTo(0, 0)
+    irAoTopo()
   }
 
   const irParaSite = () => {

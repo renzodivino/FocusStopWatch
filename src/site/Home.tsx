@@ -16,12 +16,20 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
     >
       <Aneis />
       {/* nove confetes em porcentagem — três cheios, o resto pequeno */}
-      <Doodle forma="plus" tamanho={46} className="absolute left-[8%] top-[16%] hidden md:block" />
+      <Parallax forca={0.16} teto={110} className="absolute left-[8%] top-[16%] hidden md:block">
+        <Doodle forma="plus" tamanho={46} />
+      </Parallax>
       <Doodle forma="bola" tamanho={22} className="absolute left-[30%] top-[9%] hidden md:block" />
       <Doodle forma="fatia" cor="var(--color-grass-500)" tamanho={28} className="absolute right-[28%] top-[10%] hidden md:block" />
-      <Doodle forma="check" cor="var(--color-blue-600)" tamanho={44} className="absolute right-[12%] top-[15%] hidden md:block" />
-      <Doodle forma="fatia" cor="var(--color-sun-300)" tamanho={42} className="absolute bottom-[30%] left-[4%] hidden rotate-90 md:block" />
-      <Doodle forma="bola" cor="var(--color-rose-400)" tamanho={24} className="absolute bottom-[26%] right-[6%] hidden md:block" />
+      <Parallax forca={0.19} teto={130} className="absolute right-[12%] top-[15%] hidden md:block">
+        <Doodle forma="check" cor="var(--color-blue-600)" tamanho={44} />
+      </Parallax>
+      <Parallax forca={0.14} teto={104} className="absolute bottom-[30%] left-[4%] hidden md:block">
+        <Doodle forma="fatia" cor="var(--color-sun-300)" tamanho={42} className="rotate-90" />
+      </Parallax>
+      <Parallax forca={0.18} teto={120} className="absolute bottom-[26%] right-[6%] hidden md:block">
+        <Doodle forma="bola" cor="var(--color-rose-400)" tamanho={24} />
+      </Parallax>
       <Doodle forma="pilula" cor="var(--color-sun-300)" tamanho={30} className="absolute left-[16%] top-[42%] hidden lg:block" />
       <Doodle forma="bola" cor="var(--color-blue-300)" tamanho={20} className="absolute right-[20%] top-[46%] hidden lg:block" />
       <Doodle forma="plus" cor="var(--color-rose-400)" tamanho={22} className="absolute bottom-[14%] left-[24%] hidden lg:block" />
@@ -77,7 +85,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
         {/* cartões flutuantes sobre os anéis — inclinação leve + parallax */}
         <div className="mt-14 grid items-start gap-4 md:grid-cols-3">
-          <Parallax forca={0.1} teto={96}>
+          <Parallax forca={0.08} teto={96}>
             <div className="rounded-[18px] border border-gray-200 bg-white p-5 shadow-l md:-rotate-2">
               <div className="eyebrow text-gray-500">O método</div>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -88,7 +96,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
               <p className="mt-3 text-[13.5px] text-gray-600">Quatro rodadas, depois a longa.</p>
             </div>
           </Parallax>
-          <Parallax forca={0.16} teto={120}>
+          <Parallax forca={0.1} teto={110}>
             <div className="rounded-[18px] bg-sun-100 p-5 shadow-l md:translate-y-3 md:rotate-1">
               <div className="flex items-center gap-2 text-[15px] font-bold text-gray-950">
                 <span className="text-grass-500">✓</span> A regra
@@ -98,7 +106,7 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
               </p>
             </div>
           </Parallax>
-          <Parallax forca={0.12} teto={104}>
+          <Parallax forca={0.09} teto={100}>
             <div className="rounded-[18px] bg-mint-100 p-5 shadow-l md:rotate-2">
               <div className="eyebrow text-gray-500">Uma por rodada</div>
               <div className="mt-1.5 text-[15px] font-bold text-gray-950">O resto espera na fila</div>
