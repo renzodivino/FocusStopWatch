@@ -6,11 +6,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+declare global {
+  interface Window {
+    __lenis?: Lenis
+  }
+}
+
 function reduzMovimento(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/* Scroll suave do site — Lenis sincronizado ao ticker do GSAP.
+/* Scroll suave da landing — Lenis sincronizado ao ticker do GSAP.
+   Uma instância só, na raiz; o app logado (#app) não passa por aqui.
    Com prefers-reduced-motion a duração cai para 0.4 em vez de desligar:
    os saltos de âncora dependem da instância viva. */
 export function useLenis() {
@@ -18,9 +25,11 @@ export function useLenis() {
     const lenis = new Lenis({
       duration: reduzMovimento() ? 0.4 : 1.7,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
       wheelMultiplier: 1.15,
       touchMultiplier: 1.6,
     })
+    window.__lenis = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (tempo: number) => lenis.raf(tempo * 1000)
     gsap.ticker.add(tick)
@@ -28,8 +37,18 @@ export function useLenis() {
     return () => {
       gsap.ticker.remove(tick)
       lenis.destroy()
+      delete window.__lenis
     }
   }, [])
+}
+
+/* Salto de página: imediato, senão cada navegação animaria do fim ao topo */
+export function irAoTopo() {
+  if (window.__lenis) {
+    window.__lenis.scrollTo(0, { immediate: true })
+  } else {
+    window.scrollTo(0, 0)
+  }
 }
 
 interface RevealProps {
@@ -70,36 +89,33 @@ export function Reveal({ children, atraso = 0, className = '' }: RevealProps) {
 
 interface ParallaxProps {
   children: ReactNode
-  /* fração do scroll transferida ao elemento (8–19%) */
+  /* fração do deslocamento em relação ao centro do viewport (0.08–0.19) */
   forca?: number
-  /* deslocamento máximo em px (96–120) */
+  /* deslocamento máximo em px (78–130) */
   teto?: number
   className?: string
 }
 
-/* Parallax leve — só em elemento decorativo, nunca em texto */
-export function Parallax({ children, forca = 0.12, teto = 110, className = '' }: ParallaxProps) {
+/* Parallax pelo centro do viewport, com teto — só em elemento decorativo,
+   nunca em texto. Marcas menores levam força maior; cards, menor. */
+export function Parallax({ children, forca = 0.1, teto = 96, className = '' }: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current
     if (!el || reduzMovimento()) return
-    const tween = gsap.to(el, {
-      y: () => -Math.min(teto, window.innerHeight * forca),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: el.parentElement ?? el,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true,
-      },
-    })
-    return () => {
-      tween.scrollTrigger?.kill()
-      tween.kill()
+    let raf = 0
+    const atualizar = () => {
+      const r = el.getBoundingClientRect()
+      const centro = r.top + r.height / 2 - window.innerHeight / 2
+      const y = Math.max(-teto, Math.min(teto, -centro * forca))
+      el.style.transform = `translate3d(0, ${y}px, 0)`
+      raf = requestAnimationFrame(atualizar)
     }
+    raf = requestAnimationFrame(atualizar)
+    return () => cancelAnimationFrame(raf)
   }, [forca, teto])
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} style={{ willChange: 'transform' }}>
       {children}
     </div>
   )

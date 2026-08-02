@@ -92,10 +92,6 @@
   --photo-fallback-accent: linear-gradient(150deg, var(--color-blue-300) 0%, var(--color-blue-600) 60%, var(--color-blue-900) 100%);
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 @layer base {
   body {
     font-family: var(--font-body);
