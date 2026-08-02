@@ -1,0 +1,4 @@
+.env
+focus.db
+focus.db-*
+node_modules

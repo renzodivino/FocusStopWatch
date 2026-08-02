@@ -3,6 +3,7 @@ import { Section } from './Section'
 import { Azul } from './decor'
 import { AnelEstatico, CartaoPreset } from './pecas'
 import { CheckboxDS, InputDS, SelectDS } from '../components/Forms'
+import { cadastrar } from '../lib/auth'
 
 const AREAS = ['Ciências exatas', 'Humanas', 'Biológicas', 'Engenharia', 'Direito', 'Medicina']
 const METAS = ['4 rodadas · 1h40', '6 rodadas · 2h30', '8 rodadas · 3h20']
@@ -12,8 +13,33 @@ export function Signup() {
   const [email, setEmail] = useState('')
   const [area, setArea] = useState(AREAS[0])
   const [meta, setMeta] = useState(METAS[0])
+  const [senha, setSenha] = useState('')
   const [destino, setDestino] = useState('')
   const [resumo, setResumo] = useState(false)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function aoEnviar(e: React.FormEvent) {
+    e.preventDefault()
+    setErro('')
+    setEnviando(true)
+    try {
+      await cadastrar({
+        nome,
+        email,
+        senha,
+        estuda: area,
+        metaDiaria: meta,
+        destino,
+        resumoSemanal: resumo,
+      })
+      window.location.hash = '#app'
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao cadastrar')
+    } finally {
+      setEnviando(false)
+    }
+  }
 
   return (
     <>
@@ -37,10 +63,7 @@ export function Signup() {
           {/* formulário */}
           <form
             className="rounded-[24px] border border-gray-200 bg-white p-8 shadow-m"
-            onSubmit={(e) => {
-              e.preventDefault()
-              window.location.hash = '#app'
-            }}
+            onSubmit={aoEnviar}
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <InputDS rotulo="Nome" placeholder="Ana" valor={nome} onChange={(e) => setNome(e.target.value)} />
@@ -50,6 +73,15 @@ export function Signup() {
                 placeholder="ana@usp.br"
                 valor={email}
                 onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="mt-5">
+              <InputDS
+                rotulo="Senha"
+                type="password"
+                placeholder="Pelo menos 6 caracteres"
+                valor={senha}
+                onChange={(e) => setSenha(e.target.value)}
               />
             </div>
             <div className="mt-5">
@@ -84,11 +116,17 @@ export function Signup() {
                 onChange={(e) => setResumo(e.target.checked)}
               />
             </div>
+            {erro && (
+              <p role="alert" className="mt-5 rounded-[10px] bg-rose-100 px-4 py-3 text-[13.5px] font-medium text-gray-950">
+                {erro}
+              </p>
+            )}
             <button
               type="submit"
-              className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-gray-950 px-7 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
+              disabled={enviando}
+              className="mt-7 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-gray-950 px-7 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985] disabled:cursor-default disabled:opacity-60"
             >
-              Criar minha conta
+              {enviando ? 'Criando…' : 'Criar minha conta'}
             </button>
           </form>
 
