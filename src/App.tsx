@@ -5,6 +5,7 @@ import { Home } from './site/Home'
 import { Method } from './site/Method'
 import { Pricing } from './site/Pricing'
 import { Signup } from './site/Signup'
+import { Login } from './site/Login'
 import { FocusApp } from './app/FocusApp'
 
 /* Roteamento por hash: cada página do site tem URL própria; #app abre o timer */
@@ -13,6 +14,7 @@ const HASH_POR_PAGINA: Record<Pagina, string> = {
   Method: '#metodo',
   Pricing: '#planos',
   'Get started': '#comecar',
+  Login: '#entrar',
 }
 
 type Rota = { tipo: 'app' } | { tipo: 'site'; pagina: Pagina }
@@ -27,6 +29,8 @@ function rotaAtual(): Rota {
       return { tipo: 'site', pagina: 'Pricing' }
     case '#comecar':
       return { tipo: 'site', pagina: 'Get started' }
+    case '#entrar':
+      return { tipo: 'site', pagina: 'Login' }
     default:
       return { tipo: 'site', pagina: 'Home' }
   }
@@ -64,6 +68,7 @@ export default function App() {
       {rota.pagina === 'Method' && <Method setPagina={setPagina} />}
       {rota.pagina === 'Pricing' && <Pricing setPagina={setPagina} />}
       {rota.pagina === 'Get started' && <Signup />}
+      {rota.pagina === 'Login' && <Login setPagina={setPagina} />}
     </SiteShell>
   )
 }

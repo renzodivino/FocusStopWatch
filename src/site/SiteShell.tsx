@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { LogoAnel } from './decor'
 import { useLenis } from './motion'
 
-export type Pagina = 'Home' | 'Method' | 'Pricing' | 'Get started'
+export type Pagina = 'Home' | 'Method' | 'Pricing' | 'Get started' | 'Login'
 
 export const PAGINAS: Pagina[] = ['Home', 'Method', 'Pricing', 'Get started']
 
@@ -11,6 +11,7 @@ const ROTULOS: Record<Pagina, string> = {
   Method: 'Método',
   Pricing: 'Planos',
   'Get started': 'Começar',
+  Login: 'Entrar',
 }
 
 interface SiteShellProps {
@@ -69,7 +70,7 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="hidden h-6 w-px bg-cream-200 md:block" />
             <button
-              onClick={onComecar}
+              onClick={() => setPagina('Login')}
               className="hidden h-10 cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium text-gray-950 transition-colors duration-150 hover:bg-cream-100 sm:inline-flex"
             >
               Entrar
