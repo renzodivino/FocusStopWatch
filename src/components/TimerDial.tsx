@@ -39,6 +39,11 @@ export function TimerDial({
     x: size / 2 + r * Math.cos(angulo),
     y: size / 2 + r * Math.sin(angulo),
   }
+  const centro = size / 2
+  // Ângulos contínuos (sem módulo) para o giro não "voltar" na virada do minuto.
+  const anguloSeg = restante * 6
+  const anguloMin = (restante / 60) * 6
+  const corPonteiro = inverso ? 'var(--color-gray-0)' : 'var(--color-gray-950)'
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -84,6 +89,49 @@ export function TimerDial({
             style={{ transition: 'stroke-dashoffset 220ms linear, stroke 220ms var(--ease-standard)' }}
           />
         </g>
+        <g
+          style={{
+            transform: `rotate(${anguloMin}deg)`,
+            transformOrigin: '50% 50%',
+            transition: 'transform 220ms linear',
+          }}
+        >
+          <line
+            x1={centro}
+            y1={centro}
+            x2={centro}
+            y2={centro - r * 0.5}
+            stroke={corPonteiro}
+            strokeWidth={Math.max(3, espessura * 0.36)}
+            strokeLinecap="round"
+            opacity={0.28}
+          />
+        </g>
+        <g
+          style={{
+            transform: `rotate(${anguloSeg}deg)`,
+            transformOrigin: '50% 50%',
+            transition: 'transform 220ms linear',
+          }}
+        >
+          <line
+            x1={centro}
+            y1={centro + r * 0.12}
+            x2={centro}
+            y2={centro - r * 0.76}
+            stroke={corArco}
+            strokeWidth={2}
+            strokeLinecap="round"
+            opacity={0.5}
+          />
+        </g>
+        <circle
+          cx={centro}
+          cy={centro}
+          r={espessura * 0.42}
+          fill={corPonteiro}
+          opacity={inverso ? 0.9 : 0.35}
+        />
         <circle
           cx={knob.x}
           cy={knob.y}
