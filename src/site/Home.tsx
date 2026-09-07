@@ -2,13 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { Pagina } from './SiteShell'
 import { Section } from './Section'
-import { TaskRow } from '../components/TaskRow'
 import { Aneis, Azul, Doodle, Hl } from './decor'
 import { Parallax, Reveal } from './motion'
-import { AnelEstatico, Barras, CartaoPreset, Chip, Heatmap } from './pecas'
+import { Chip, Heatmap } from './pecas'
+import HeroGamificado from './Hero'
+import { AppPreview } from './AppPreview'
+import { EmUsoHoje } from './EmUsoHoje'
+import { BentoSemana } from './BentoSemana'
+import { ComparacaoCronometro } from './ComparacaoCronometro'
+import { PresetsNomeados } from './PresetsNomeados'
+import { ParaQuemPersonas } from './ParaQuemPersonas'
 
-/* ---- Hero: painel azul-claro com anéis tracejados e doodles ---- */
-function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
+/* ---- Hero anterior: painel azul-claro com anéis tracejados e doodles (mantido para revisão visual) ---- */
+export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <section
       className="relative overflow-hidden rounded-[28px]"
@@ -124,340 +130,9 @@ function Hero({ setPagina }: { setPagina: (p: Pagina) => void }) {
   )
 }
 
-/* ---- Mockup de navegador: timer + fila ---- */
-function MockupNavegador() {
-  return (
-    <div className="mx-auto max-w-[1000px] overflow-hidden rounded-[20px] border border-gray-200 bg-white shadow-l">
-      <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-3">
-        <span className="flex gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-2.5 w-2.5 rounded-full bg-gray-200" />
-          ))}
-        </span>
-        <span className="text-[12.5px] text-gray-400">focus.study/timer</span>
-      </div>
-      <div className="grid items-center gap-10 px-8 py-10 md:grid-cols-[auto_1fr] md:px-14">
-        <div className="justify-self-center">
-          <AnelEstatico rotulo="Foco · Rodada 2 de 4" tempo="14:02" size={250} fracao={0.56} />
-        </div>
-        <div className="grid gap-3">
-          <TaskRow titulo="Ler Cap. 4 — Cinética" materia="Físico-Química" feitas={2} estimadas={4} ativa />
-          <TaskRow titulo="Lista 7" materia="Álgebra Linear" feitas={1} estimadas={3} />
-        </div>
-      </div>
-    </div>
-  )
-}
 
-/* ---- Prova social ---- */
-const UNIVERSIDADES = ['USP', 'UNICAMP', 'UFRJ', 'PUC', 'UFMG', 'UNESP', 'UFPE', 'UNB', 'MACKENZIE', 'INSPER', 'UFRGS', 'FGV']
 
-function ProvaSocial() {
-  return (
-    <Section apertada>
-      <Reveal className="mx-auto max-w-[640px] text-center">
-        <div className="eyebrow text-gray-500">Em uso hoje</div>
-        <p className="mt-5 text-pretty text-[17px] leading-[1.6] text-gray-600">
-          Começou num grupo de estudo de três pessoas e virou rotina em doze
-          cidades. Nenhuma delas precisou de treinamento — o método é de 1987 e
-          a tela tem um botão.
-        </p>
-      </Reveal>
-      <div className="mx-auto mt-10 grid max-w-[820px] grid-cols-3 gap-x-6 gap-y-6 text-center sm:grid-cols-6">
-        {UNIVERSIDADES.map((u) => (
-          <span key={u} className="display text-[15px] font-bold uppercase tracking-[0.06em] text-gray-600">
-            {u}
-          </span>
-        ))}
-      </div>
-    </Section>
-  )
-}
 
-/* ---- Números do método ---- */
-const NUMEROS = [
-  { valor: '1987', legenda: 'Ano em que Francesco Cirillo cronometrou o primeiro bloco' },
-  { valor: '25 min', legenda: 'O tamanho de rodada que virou padrão e nunca mudou' },
-  { valor: '1 tarefa', legenda: 'O que cabe em uma rodada, por definição' },
-]
-
-function NumerosDoMetodo() {
-  return (
-    <Section apertada>
-      <div className="grid gap-10 border-t border-gray-200 pt-14 md:grid-cols-3">
-        {NUMEROS.map((n) => (
-          <div key={n.valor} className="text-center">
-            <div className="headline text-[40px] text-gray-950">{n.valor}</div>
-            <p className="mx-auto mt-3 max-w-[24ch] text-[14px] leading-[1.5] text-gray-500">{n.legenda}</p>
-          </div>
-        ))}
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Bento: tudo que um semestre precisa ---- */
-type TileTom = 'sunSoft' | 'branco' | 'sunForte' | 'mint' | 'creme' | 'sky'
-
-const TILE_TONS: Record<TileTom, string> = {
-  sunSoft: 'bg-sun-100',
-  branco: 'border border-gray-200 bg-white',
-  sunForte: 'bg-sun-300',
-  mint: 'bg-mint-100',
-  creme: 'bg-cream-100',
-  sky: 'bg-sky-100',
-}
-
-function Tile({
-  tom,
-  tag,
-  titulo,
-  corpo,
-  extra,
-}: {
-  tom: TileTom
-  tag: string
-  titulo: string
-  corpo: string
-  extra?: React.ReactNode
-}) {
-  return (
-    <div className={`flex flex-col rounded-[20px] p-7 ${TILE_TONS[tom]}`}>
-      <span className="inline-flex h-7 items-center self-start rounded-full bg-white/85 px-3 text-xs font-semibold text-gray-700 shadow-xs">
-        {tag}
-      </span>
-      <h3 className="display mt-4 text-pretty text-[20px] font-bold leading-[1.2] tracking-[-0.02em] text-gray-950">
-        {titulo}
-      </h3>
-      <p className="mt-2.5 text-pretty text-[14px] leading-[1.55] text-gray-600">{corpo}</p>
-      {extra && <div className="mt-auto pt-6">{extra}</div>}
-    </div>
-  )
-}
-
-function BentoSemestre() {
-  return (
-    <Section>
-      <Reveal className="mx-auto max-w-[720px] text-center">
-        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
-          Tudo que um
-          <br />
-          <Hl>semestre</Hl> precisa
-        </h2>
-        <p className="mx-auto mt-5 max-w-[44ch] text-pretty text-[16px] leading-[1.6] text-gray-600">
-          Focus não promete que você vai estudar mais. Promete que você vai
-          saber o que está fazendo enquanto estuda.
-        </p>
-      </Reveal>
-      <div className="mt-12 grid items-start gap-4 md:grid-cols-3">
-        <Tile
-          tom="sunSoft"
-          tag="Foco"
-          titulo="Um anel, um número"
-          corpo="Nada mais se mexe enquanto você trabalha. Sem badge, sem contador piscando, sem cor além do anel esvaziando."
-          extra={<Barras total={4} feitas={2} rotulo="2/4" />}
-        />
-        <Tile
-          tom="branco"
-          tag="Fila"
-          titulo="Uma tarefa por rodada"
-          corpo="O resto espera na lista, estimado em rodadas. Durante o foco não existe escolha a fazer — a próxima já está no topo."
-        />
-        <Tile
-          tom="sunForte"
-          tag="Registro"
-          titulo="Doze semanas"
-          corpo="Cada rodada concluída escurece um quadrado. Um semestre inteiro vira uma imagem, e os buracos ensinam tanto quanto as sequências."
-          extra={<Heatmap semanas={10} linhas={3} celula={9} />}
-        />
-        <Tile
-          tom="mint"
-          tag="Silêncio"
-          titulo="A sala escurece"
-          corpo="O app inteiro apaga quando a rodada começa, e volta quando ela termina."
-        />
-        <Tile
-          tom="branco"
-          tag="Presets"
-          titulo="Rodadas com nome"
-          corpo="Batize o bloco e salve para a próxima."
-        />
-        <Tile
-          tom="creme"
-          tag="Números"
-          titulo="Tempo por matéria"
-          corpo="Onde o semestre foi, sem autoengano."
-        />
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Com e sem Focus: toggle ---- */
-const SEM_FOCUS = [
-  '"Vou estudar a tarde toda" — e a tarde vira duas horas picadas',
-  'Abre o material, abre o celular, perde o fio',
-  'No fim do dia você não sabe se rendeu',
-  'Culpa no domingo à noite',
-]
-
-const COM_FOCUS = [
-  'Oito rodadas planejadas antes de sentar',
-  'Uma tarefa por rodada — o resto espera na fila',
-  'O contador fecha o dia por você: 6 de 8',
-  'O quadro de constância mostra o mês inteiro',
-]
-
-function ComESem() {
-  const [comFocus, setComFocus] = useState(true)
-  return (
-    <Section tom="cream">
-      <div className="mx-auto max-w-[720px] text-center">
-        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
-          O mesmo dia, com e sem
-          <br />
-          <Hl>um cronômetro</Hl>
-        </h2>
-        <div className="mt-8 inline-flex rounded-full border border-gray-200 bg-white p-1.5 shadow-s">
-          {[
-            { rotulo: 'Sem Focus', valor: false },
-            { rotulo: 'Com Focus', valor: true },
-          ].map((op) => (
-            <button
-              key={op.rotulo}
-              onClick={() => setComFocus(op.valor)}
-              className={`h-10 cursor-pointer rounded-full px-6 text-[14px] font-semibold transition-colors duration-150 ${
-                comFocus === op.valor ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-950'
-              }`}
-            >
-              {op.rotulo}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mx-auto mt-10 max-w-[860px]">
-        {comFocus ? (
-          <div className="rounded-[24px] bg-gray-900 p-10 text-white md:p-12">
-            <ul className="grid list-none gap-5 p-0">
-              {COM_FOCUS.map((x) => (
-                <li key={x} className="flex gap-3 text-[15.5px] leading-[1.5] text-white/90">
-                  <span className="text-blue-400">✓</span>
-                  {x}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div className="rounded-[24px] border border-gray-200 bg-white p-10 md:p-12">
-            <ul className="grid list-none gap-5 p-0">
-              {SEM_FOCUS.map((x) => (
-                <li key={x} className="flex gap-3 text-[15.5px] leading-[1.5] text-gray-500">
-                  <span className="text-gray-400">—</span>
-                  {x}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Presets nomeados ---- */
-const PRESETS = [
-  { nome: 'Primeira rodada', eyebrow: 'Clássico', foco: 25, pausa: 10, longa: 15, rodadas: 4 },
-  { nome: 'Véspera de prova', eyebrow: 'Seu preset', foco: 50, pausa: 10, longa: 30, rodadas: 3 },
-  { nome: 'Leitura pesada', eyebrow: 'Seu preset', foco: 45, pausa: 15, longa: 25, rodadas: 2 },
-  { nome: 'Revisão rápida', eyebrow: 'Seu preset', foco: 15, pausa: 5, longa: 10, rodadas: 6 },
-]
-
-function PresetsNomeados() {
-  const [sel, setSel] = useState(0)
-  const p = PRESETS[sel]
-  return (
-    <Section>
-      <Reveal className="mx-auto max-w-[640px] text-center">
-        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">Dê nome ao seu tempo</h2>
-        <p className="mt-5 text-pretty text-[15.5px] leading-[1.6] text-gray-600">
-          Monte o bloco, batize a rodada e salve. Na próxima vez você não decide
-          nada — só aperta start. Dar nome parece detalhe, mas é o que
-          transforma "vou estudar" em "vou fazer a primeira rodada", e uma
-          dessas frases você consegue começar.
-        </p>
-      </Reveal>
-      <div className="mx-auto mt-14 grid max-w-[980px] items-center gap-12 md:grid-cols-2">
-        <div className="grid justify-items-start gap-3">
-          {PRESETS.map((x, i) => (
-            <button
-              key={x.nome}
-              onClick={() => setSel(i)}
-              className={`headline cursor-pointer text-left text-[30px] transition-colors duration-150 md:text-[38px] ${
-                i === sel ? 'text-gray-950' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {x.nome}
-            </button>
-          ))}
-        </div>
-        <CartaoPreset
-          eyebrow={p.eyebrow}
-          nome={p.nome}
-          foco={p.foco}
-          pausa={p.pausa}
-          longa={p.longa}
-          rodadas={p.rodadas}
-        />
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Para quem é ---- */
-const PERFIS: { tom: TileTom; tag: string; titulo: string; corpo: string }[] = [
-  {
-    tom: 'sunForte',
-    tag: 'Vestibular',
-    titulo: 'Você estuda muito e rende pouco',
-    corpo:
-      'Oito horas na cadeira não são oito horas de estudo. Focus mede o que aconteceu de verdade, e o número no fim do dia costuma ser menor do que você imaginava — que é exatamente a informação que faltava.',
-  },
-  {
-    tom: 'branco',
-    tag: 'Graduação',
-    titulo: 'A matéria acumula mais rápido do que você lê',
-    corpo:
-      'Estime cada leitura em rodadas antes da semana começar. Quando a lista não cabe, você descobre na segunda e não na véspera da prova.',
-  },
-  {
-    tom: 'sky',
-    tag: 'TCC e pós',
-    titulo: 'Escrever exige blocos longos',
-    corpo:
-      'Rodadas de 45 ou 50 minutos com pausas de 15. Salve como preset, dê o nome do capítulo, e a sessão de amanhã começa sem negociação interna.',
-  },
-]
-
-function ParaQuem() {
-  return (
-    <Section apertada>
-      <Reveal className="mx-auto max-w-[640px] text-center">
-        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
-          Para quem <Hl>é</Hl>
-        </h2>
-        <p className="mt-5 text-pretty text-[15.5px] leading-[1.6] text-gray-600">
-          Três situações diferentes, o mesmo problema: o tempo passa e você não
-          sabe onde ele foi.
-        </p>
-      </Reveal>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        {PERFIS.map((c) => (
-          <Tile key={c.tag} tom={c.tom} tag={c.tag} titulo={c.titulo} corpo={c.corpo} />
-        ))}
-      </div>
-    </Section>
-  )
-}
 
 /* ---- O registro ---- */
 const LEGENDA = [
@@ -718,16 +393,26 @@ function CtaFinal({ setPagina }: { setPagina: (p: Pagina) => void }) {
 export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <>
-      <Hero setPagina={setPagina} />
-      <Reveal className="mt-16">
-        <MockupNavegador />
-      </Reveal>
-      <ProvaSocial />
-      <NumerosDoMetodo />
-      <BentoSemestre />
-      <ComESem />
+      {/* Novo Hero Gamificado (Direção A: Progresso Mensurável) */}
+      <HeroGamificado setPagina={setPagina} />
+      {/* Hero anterior mantido comentado para comparação/revisão:
+      <HeroAntigo setPagina={setPagina} />
+      */}
+      {/* Seção 1 do PDF: App Preview com mostrador 14:02 e tarefas */}
+      <AppPreview />
+
+      {/* Seção 2 e 3 do PDF: Em uso hoje, estatísticas, integrações e números do método */}
+      <EmUsoHoje />
+      {/* Seção 4 do PDF: Bento grid com 6 cards */}
+      <BentoSemana />
+
+      {/* Seção 5 do PDF: Comparação interativa com/sem cronômetro */}
+      <ComparacaoCronometro />
+      {/* Seção 6 do PDF: Presets com nome */}
       <PresetsNomeados />
-      <ParaQuem />
+
+      {/* Seção 7 do PDF: Para quem é (4 Personas) */}
+      <ParaQuemPersonas />
       <Registro />
       <Depoimentos />
       <Perguntas />
