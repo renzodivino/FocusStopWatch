@@ -12,23 +12,7 @@ interface Opcoes {
   onFocoPulado?: () => void
 }
 
-function tocarSom(frequencia: number) {
-  try {
-    const ctx = new AudioContext()
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.type = 'sine'
-    osc.frequency.value = frequencia
-    gain.gain.value = 0.3
-    osc.start()
-    gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 1.4)
-    osc.stop(ctx.currentTime + 1.4)
-  } catch {
-    // sem áudio disponível
-  }
-}
+import { tocarChimeFocoConcluido, tocarChimePausaConcluida, desbloquearAudio } from '../lib/audio'
 
 function notificar(titulo: string, corpo: string) {
   if (!('Notification' in window)) return
@@ -83,19 +67,23 @@ export function usePomodoro({
   const avancarFase = useCallback(() => {
     setAtivo(false)
     if (faseRef.current === 'foco') {
-      if (somRef.current) tocarSom(880)
+      if (somRef.current) {
+        tocarChimeFocoConcluido()
+      }
       onFocoRef.current()
       const total = focosRef.current + 1
       setFocosNaSessao(total)
       const proxima: FaseId =
         total % presetRef.current.rodadas === 0 ? 'pausaLonga' : 'pausaCurta'
       if (notifRef.current) {
-        notificar('Round complete', `Time for a ${FASES[proxima].label.toLowerCase()}.`)
+        notificar('Sessão de foco concluída', `Hora da ${FASES[proxima].label.toLowerCase()}.`)
       }
       trocarFase(proxima, autoRef.current)
     } else {
-      if (somRef.current) tocarSom(660)
-      if (notifRef.current) notificar("Break's over", 'Back to focus.')
+      if (somRef.current) {
+        tocarChimePausaConcluida()
+      }
+      if (notifRef.current) notificar('Pausa finalizada', 'Hora de focar novamente.')
       trocarFase('foco', autoRef.current)
     }
   }, [trocarFase])
@@ -136,21 +124,27 @@ export function usePomodoro({
   }, [restante, fase, ativo])
 
   const iniciar = useCallback(() => {
+    desbloquearAudio()
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission()
     }
     setAtivo(true)
   }, [])
 
-  const pausar = useCallback(() => setAtivo(false), [])
+  const pausar = useCallback(() => {
+    desbloquearAudio()
+    setAtivo(false)
+  }, [])
 
   // regra inteira: rodada interrompida não conta
   const resetar = useCallback(() => {
+    desbloquearAudio()
     setAtivo(false)
     setRestante(duracao)
   }, [duracao])
 
   const pular = useCallback(() => {
+    desbloquearAudio()
     setAtivo(false)
     if (faseRef.current === 'foco') {
       onPuloRef.current?.()
