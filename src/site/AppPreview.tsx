@@ -2,7 +2,7 @@ import { Reveal } from './motion'
 
 export function AppPreview() {
   return (
-    <section className="relative -mt-6 px-4 pb-12 z-20">
+    <section className="relative -mt-16 md:-mt-28 px-4 pb-12 z-20">
       <Reveal>
         <div className="mx-auto max-w-[980px] overflow-hidden rounded-[28px] border border-gray-200/90 bg-white p-6 md:p-10 shadow-xl">
           {/* Header da janela com 3 pontos */}

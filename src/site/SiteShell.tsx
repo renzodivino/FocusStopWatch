@@ -28,16 +28,16 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
       {/* pílula de navegação flutuante */}
       <div className="fixed inset-x-0 top-[18px] z-40 px-4">
         <header
-          className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between gap-4 rounded-full border border-cream-200 pl-6 pr-3 shadow-m"
-          style={{ background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(28px)' }}
+          className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between gap-4 rounded-full border border-white/10 pl-6 pr-3 shadow-2xl transition-all duration-300"
+          style={{ background: 'rgba(15, 17, 23, 0.88)', backdropFilter: 'blur(28px)' }}
         >
           <button
             onClick={() => setPagina('Home')}
             className="flex cursor-pointer items-center gap-2"
             aria-label="Ir para a página inicial"
           >
-            <LogoAnel />
-            <span className="display text-[19px] font-bold leading-none tracking-[-0.02em] text-gray-950">
+            <LogoAnel cor="#5a96f5" />
+            <span className="display text-[19px] font-bold leading-none tracking-[-0.02em] text-white">
               focus
             </span>
           </button>
@@ -51,15 +51,15 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
                   onClick={() => setPagina(p)}
                   className={`relative h-10 cursor-pointer whitespace-nowrap rounded-full px-4 text-[14px] transition-colors duration-150 ${
                     ativa
-                      ? 'font-semibold text-gray-950'
-                      : 'font-medium text-gray-600 hover:bg-cream-100 hover:text-gray-950'
+                      ? 'font-semibold text-white'
+                      : 'font-medium text-white/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {ROTULOS[p]}
                   {ativa && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-blue-600"
+                      className="absolute bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-blue-500"
                     />
                   )}
                 </button>
@@ -68,16 +68,16 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
           </nav>
 
           <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="hidden h-6 w-px bg-cream-200 md:block" />
+            <span aria-hidden="true" className="hidden h-6 w-px bg-white/15 md:block" />
             <button
               onClick={() => setPagina('Login')}
-              className="hidden h-10 cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium text-gray-950 transition-colors duration-150 hover:bg-cream-100 sm:inline-flex"
+              className="hidden h-10 cursor-pointer items-center justify-center rounded-full px-4 text-[14px] font-medium text-white/80 transition-colors duration-150 hover:bg-white/10 hover:text-white sm:inline-flex"
             >
               Entrar
             </button>
             <button
               onClick={() => setPagina('Get started')}
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-gray-950 px-5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-gray-800 active:scale-[0.985]"
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#2e5bff] px-5 text-[14px] font-semibold text-white shadow-md shadow-blue-500/25 transition-all duration-150 hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.985]"
             >
               Criar conta
             </button>
