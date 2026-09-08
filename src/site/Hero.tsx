@@ -1,233 +1,152 @@
-// Hero.tsx — seção de abertura do Home.tsx, Direção A ("Progresso mensurável")
-//
-// Pressupostos assumidos (ajuste ao que já existe no projeto):
-// - A fonte Manrope já está carregada globalmente (@font-face ou <link>).
-// - O projeto já usa GSAP (import gsap from "gsap"), como descrito no site atual.
-// - As cores abaixo são um ponto de partida — troque pelos tokens reais do
-//   projeto se já existirem variáveis de design definidas em outro lugar.
-// - O mostrador aqui é uma versão simplificada em SVG, só para o hero.
-//   Se preferir, troque pelo componente real <TimerDial /> do app.
-
-import type { ReactNode } from "react";
-import { useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
-import type { Pagina } from "./SiteShell";
-import "./Hero.css";
-
-type Area = {
-  key: string;
-  label: string;
-  copy: string;
-  icon: ReactNode;
-};
+import type { Pagina } from './SiteShell'
+import { Reveal, Parallax } from './motion'
 
 interface HeroProps {
-  setPagina?: (p: Pagina) => void;
+  setPagina?: (p: Pagina) => void
 }
 
 export default function Hero({ setPagina }: HeroProps) {
-  const rootRef = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        gsap.set(
-          [".hero-kicker", ".hero-title-line", ".hero-subhead", ".hero-ctas", ".hero-area"],
-          { opacity: 1, y: 0, scale: 1 }
-        );
-        gsap.set(".hero-dial-arc", { strokeDashoffset: 118 });
-        return;
-      }
-
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.from(".hero-kicker", { opacity: 0, y: 10, duration: 0.5 })
-        .from(
-          ".hero-title-line",
-          { opacity: 0, y: 26, duration: 0.7, stagger: 0.08 },
-          "-=0.25"
-        )
-        .from(".hero-subhead", { opacity: 0, y: 14, duration: 0.6 }, "-=0.35")
-        .from(".hero-ctas", { opacity: 0, y: 10, duration: 0.5 }, "-=0.3")
-        .fromTo(
-          ".hero-dial-arc",
-          { strokeDashoffset: 339 },
-          { strokeDashoffset: 118, duration: 1.1, ease: "power2.inOut" },
-          "-=0.4"
-        )
-        .from(
-          ".hero-area",
-          { opacity: 0, y: 8, scale: 0.94, duration: 0.4, stagger: 0.08 },
-          "-=0.6"
-        );
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const areas: Area[] = [
-    {
-      key: "estudo",
-      label: "Estudo",
-      copy: "Pomodoro pra matérias, provas e projetos.",
-      icon: <BookIcon />,
-    },
-    {
-      key: "dev",
-      label: "Dev",
-      copy: "Tempo de código que vira parte do seu placar.",
-      icon: <CodeIcon />,
-    },
-    {
-      key: "fisico",
-      label: "Físico",
-      copy: "Corridas e treinos do Strava, contando pontos.",
-      icon: <PulseIcon />,
-    },
-    {
-      key: "xadrez",
-      label: "Xadrez",
-      copy: "Partidas do Chess.com e Lichess, sincronizadas.",
-      icon: <PawnIcon />,
-    },
-  ];
-
   return (
-    <section className="hero" ref={rootRef}>
-      <div className="hero-copy">
-        <p className="hero-kicker">Foco, medido.</p>
-        <h1 className="hero-title">
-          <span className="hero-title-line">25 minutos de cada vez.</span>
-          <span className="hero-title-line">
-            O que for que você está construindo.
-          </span>
-        </h1>
-        <p className="hero-subhead">
-          Estudo, código, treino, xadrez — Focus transforma cada bloco de
-          atenção em progresso que você pode ver.
-        </p>
-        <div className="hero-ctas">
-          <a
-            href="#comecar"
-            onClick={() => setPagina?.('Get started')}
-            className="hero-cta hero-cta--primary cursor-pointer"
-          >
-            Começar a focar
-          </a>
-          <a
-            href="#metodo"
-            onClick={() => setPagina?.('Method')}
-            className="hero-cta hero-cta--secondary cursor-pointer"
-          >
-            Ver como funciona
-          </a>
-        </div>
+    <section
+      className="relative overflow-hidden rounded-[32px] md:rounded-[40px] px-6 pt-16 pb-28 text-center text-white md:pt-24 md:pb-36"
+      style={{
+        backgroundColor: '#0c0d12',
+        backgroundImage:
+          'radial-gradient(ellipse 80% 60% at 50% 30%, rgba(46, 91, 255, 0.12), transparent 75%), radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px)',
+        backgroundSize: '100% 100%, 26px 26px',
+      }}
+    >
+      {/* Doodles geométricos fiéis à slice_01 */}
+
+      {/* 1. Arco azul no topo esquerdo */}
+      <Parallax forca={0.14} teto={90} className="pointer-events-none absolute left-[4%] top-[12%] hidden md:block select-none">
+        <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+          <path
+            d="M95 55A40 40 0 1 0 55 95"
+            stroke="#3b82f6"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </Parallax>
+
+      {/* 2. Diamante/quadrado amarelo rotacionado no meio esquerdo */}
+      <Parallax forca={0.18} teto={110} className="pointer-events-none absolute left-[8%] top-[54%] hidden md:block select-none">
+        <div
+          className="h-9 w-9 rounded-[10px] bg-[#f5ba42] shadow-lg shadow-[#f5ba42]/20"
+          style={{ transform: 'rotate(45deg)' }}
+        />
+      </Parallax>
+
+      {/* 3. Plus amarelo no canto inferior esquerdo */}
+      <Parallax forca={0.12} teto={80} className="pointer-events-none absolute bottom-[10%] left-[5%] hidden md:block select-none">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path
+            d="M22 6V38M6 22H38"
+            stroke="#f5ba42"
+            strokeWidth="8"
+            strokeLinecap="round"
+          />
+        </svg>
+      </Parallax>
+
+      {/* 4. Círculo pontilhado no topo direito */}
+      <Parallax forca={0.16} teto={100} className="pointer-events-none absolute right-[7%] top-[10%] hidden md:block select-none">
+        <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+          <circle
+            cx="42"
+            cy="42"
+            r="38"
+            stroke="#374151"
+            strokeWidth="2.5"
+            strokeDasharray="4 6"
+          />
+        </svg>
+      </Parallax>
+
+      {/* 5. Squircle laranja no meio direito */}
+      <Parallax forca={0.19} teto={120} className="pointer-events-none absolute right-[8%] top-[50%] hidden md:block select-none">
+        <div
+          className="h-10 w-10 rounded-[14px] border-[3px] border-[#ea580c]"
+          style={{ transform: 'rotate(12deg)' }}
+        />
+      </Parallax>
+
+      {/* 6. Checkmark verde no canto inferior direito */}
+      <Parallax forca={0.15} teto={95} className="pointer-events-none absolute bottom-[14%] right-[10%] hidden md:block select-none">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path
+            d="M10 21L17 28L31 12"
+            stroke="#10b981"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Parallax>
+
+      {/* 7. Círculo sólido verde menta próximo à borda direita */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[6%] right-[4%] hidden lg:block select-none"
+      >
+        <span className="block h-7 w-7 rounded-full bg-[#6ee7b7]" />
       </div>
 
-      <div className="hero-visual">
-        <div className="hero-glass">
-          <svg className="hero-dial" viewBox="0 0 120 120" width="180" height="180">
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              className="hero-dial-track"
-              fill="none"
-              strokeWidth="2"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              className="hero-dial-arc"
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray="339"
-              transform="rotate(-90 60 60)"
-            />
-          </svg>
-
-          <div className="hero-areas">
-            {areas.map((area) => (
-              <div className="hero-area" key={area.key}>
-                <span className="hero-area-icon">{area.icon}</span>
-                <div>
-                  <p className="hero-area-label">{area.label}</p>
-                  <p className="hero-area-copy">{area.copy}</p>
-                </div>
-              </div>
-            ))}
+      {/* Conteúdo Central */}
+      <div className="relative z-10 mx-auto max-w-[1080px]">
+        <Reveal>
+          {/* Eyebrow / Kicker */}
+          <div className="font-mono text-[12px] font-bold tracking-[0.22em] text-[#60a5fa] uppercase md:text-[13px]">
+            FOCO, MEDIDO.
           </div>
-        </div>
+
+          {/* Headline Monumental */}
+          <h1
+            className="headline mx-auto mt-6 max-w-[20ch] text-white"
+            style={{
+              fontSize: 'clamp(38px, 6.4vw, 76px)',
+              lineHeight: 1.08,
+              letterSpacing: '-0.045em',
+            }}
+          >
+            25 minutos de
+            <br />
+            cada vez. O que
+            <br />
+            for que você está
+            <br />
+            <span className="text-[#4e82f7]">construindo.</span>
+          </h1>
+
+          {/* Subhead */}
+          <p className="mx-auto mt-7 max-w-[54ch] text-pretty text-[16.5px] leading-[1.65] text-gray-400 md:text-[18px]">
+            Estudo, código, treino, xadrez — o Focus transforma cada bloco de
+            atenção em um número que você pode ver.
+          </p>
+
+          {/* Botões de Ação */}
+          <div className="mt-9 flex flex-wrap justify-center gap-3.5">
+            <button
+              onClick={() => setPagina?.('Get started')}
+              className="inline-flex h-13 cursor-pointer items-center justify-center rounded-full bg-[#2e5bff] px-8 text-[15px] font-bold text-white shadow-lg shadow-blue-600/30 transition-all duration-150 hover:bg-[#254edb] hover:scale-[1.02] active:scale-[0.985]"
+            >
+              Começar a focar
+            </button>
+            <button
+              onClick={() => setPagina?.('Method')}
+              className="inline-flex h-13 cursor-pointer items-center justify-center rounded-full border border-gray-700/80 bg-[#16181f] px-8 text-[15px] font-bold text-white transition-all duration-150 hover:border-gray-500 hover:bg-[#1f222b] active:scale-[0.985]"
+            >
+              Ver como funciona
+            </button>
+          </div>
+
+          {/* Microcopy de confiança */}
+          <p className="mt-6 text-[13px] text-gray-500 md:text-[13.5px]">
+            Grátis pra começar · sem cartão · o Modo Silencioso continua silencioso
+          </p>
+        </Reveal>
       </div>
     </section>
-  );
-}
-
-function BookIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z" />
-      <path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5c.8 0 1.5-.7 1.5-1.5v-13Z" />
-    </svg>
-  );
-}
-
-function CodeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m9 18-6-6 6-6" />
-      <path d="m15 6 6 6-6 6" />
-    </svg>
-  );
-}
-
-function PulseIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 12h4l2-7 4 14 2-7h6" />
-    </svg>
-  );
-}
-
-function PawnIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="6" r="2.4" />
-      <path d="M9.5 11.5h5l1.5 4h-8l1.5-4Z" />
-      <path d="M7 19.5h10" />
-    </svg>
-  );
+  )
 }
