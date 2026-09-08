@@ -4,7 +4,7 @@ import type { Pagina } from './SiteShell'
 import { Section } from './Section'
 import { Aneis, Azul, Doodle, Hl } from './decor'
 import { Parallax, Reveal } from './motion'
-import { Chip, Heatmap } from './pecas'
+import { Chip } from './pecas'
 import HeroGamificado from './Hero'
 import { AppPreview } from './AppPreview'
 import { EmUsoHoje } from './EmUsoHoje'
@@ -12,6 +12,8 @@ import { BentoSemana } from './BentoSemana'
 import { ComparacaoCronometro } from './ComparacaoCronometro'
 import { PresetsNomeados } from './PresetsNomeados'
 import { ParaQuemPersonas } from './ParaQuemPersonas'
+import { RegistroHeatmap } from './RegistroHeatmap'
+import { QuemContaDepoimentos } from './QuemContaDepoimentos'
 
 /* ---- Hero anterior: painel azul-claro com anéis tracejados e doodles (mantido para revisão visual) ---- */
 export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
@@ -134,108 +136,7 @@ export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
 
 
-/* ---- O registro ---- */
-const LEGENDA = [
-  { rotulo: 'Quadrado claro:', texto: 'você abriu o app e não terminou nenhuma rodada' },
-  { rotulo: 'Quadrado escuro:', texto: 'seis rodadas ou mais — um dia cheio' },
-  { rotulo: 'Coluna vazia:', texto: 'uma semana que o seu calendário derrubou, e vale saber qual' },
-]
 
-function Registro() {
-  return (
-    <Section>
-      <div className="grid items-center gap-12 md:grid-cols-[1fr_1.1fr]">
-        <div>
-          <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
-            O registro que não
-            <br />
-            dá para discutir
-          </h2>
-          <p className="mt-5 max-w-[46ch] text-pretty text-[15.5px] leading-[1.6] text-gray-600">
-            Cada rodada concluída escurece um quadrado. Um semestre inteiro vira
-            uma única imagem — e os buracos ensinam tanto quanto as sequências.
-          </p>
-          <div className="mt-8 flex gap-14">
-            <div>
-              <div className="headline text-[36px] text-gray-950">214</div>
-              <div className="mt-1 text-[13.5px] text-gray-500">Rodadas no semestre</div>
-            </div>
-            <div>
-              <div className="headline text-[36px] text-gray-950">11</div>
-              <div className="mt-1 text-[13.5px] text-gray-500">Dias seguidos</div>
-            </div>
-          </div>
-          <dl className="mt-8 grid gap-2.5">
-            {LEGENDA.map((l) => (
-              <div key={l.rotulo} className="text-[13.5px] leading-[1.5]">
-                <dt className="inline font-bold text-gray-950">{l.rotulo}</dt>{' '}
-                <dd className="inline text-gray-600">{l.texto}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="rounded-[20px] border border-gray-200 bg-white p-8 shadow-m">
-          <Heatmap rotulo="Últimas 12 semanas · quanto mais escuro, mais rodadas" />
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Depoimentos ---- */
-const DEPOIMENTOS = [
-  {
-    texto:
-      'Parei de estudar por seis horas e comecei a estudar por oito rodadas. A segunda realmente acontece.',
-    nome: 'Marina Duarte',
-    papel: '3° ano, Química · São Paulo',
-    classes: 'bg-cream-100 border border-gray-200 text-gray-950',
-    papelClasses: 'text-gray-500',
-  },
-  {
-    texto:
-      'A parte difícil sempre foi começar. Vinte e cinco minutos é curto o bastante para eu não conseguir inventar desculpa.',
-    nome: 'Téo Amaral',
-    papel: 'Vestibulando · Curitiba',
-    classes: 'bg-sun-100 text-gray-950',
-    papelClasses: 'text-gray-500',
-  },
-  {
-    texto:
-      'Escrevi a dissertação em rodadas de cinquenta minutos, quatro por dia. O quadro de constância foi a única coisa que me convenceu de que eu estava avançando.',
-    nome: 'Júlia Sanches',
-    papel: 'Mestrado em História · Recife',
-    classes: 'bg-gray-950 text-white',
-    papelClasses: 'text-white/60',
-  },
-]
-
-function Depoimentos() {
-  return (
-    <Section tom="cream">
-      <Reveal className="mx-auto max-w-[640px] text-center">
-        <h2 className="headline text-[34px] text-gray-950 md:text-[44px]">
-          Quem já conta
-          <br />
-          em rodadas
-        </h2>
-      </Reveal>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        {DEPOIMENTOS.map((d) => (
-          <figure key={d.nome} className={`m-0 flex h-full flex-col rounded-[20px] p-8 ${d.classes}`}>
-            <blockquote className="display m-0 text-pretty text-[17px] font-semibold leading-[1.45] tracking-[-0.01em]">
-              {d.texto}
-            </blockquote>
-            <figcaption className="mt-auto pt-8">
-              <div className="text-[14px] font-bold">{d.nome}</div>
-              <div className={`mt-0.5 text-[12.5px] ${d.papelClasses}`}>{d.papel}</div>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </Section>
-  )
-}
 
 /* ---- FAQ ---- */
 const FAQ = [
@@ -413,8 +314,13 @@ export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
       {/* Seção 7 do PDF: Para quem é (4 Personas) */}
       <ParaQuemPersonas />
-      <Registro />
-      <Depoimentos />
+
+      {/* Seção 8 do PDF: O registro que não dá para discutir (Heatmap Multicolorido por Área) */}
+      <RegistroHeatmap />
+
+      {/* Seção 9 do PDF: Quem já conta em rodadas (Depoimentos 2x2) */}
+      <QuemContaDepoimentos />
+
       <Perguntas />
       <CtaFinal setPagina={setPagina} />
     </>
