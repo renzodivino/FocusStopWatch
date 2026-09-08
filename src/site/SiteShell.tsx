@@ -88,27 +88,26 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
       <main className="px-3 pt-[104px] md:px-4">{children}</main>
 
       {/* footer */}
-      <footer className="mx-3 mb-3 mt-14 overflow-hidden rounded-[28px] bg-gray-950 px-8 pt-14 text-white md:mx-4 md:mb-4 md:px-12">
+      <footer className="mx-3 mb-3 mt-14 overflow-hidden rounded-[28px] bg-gray-950 px-8 pt-16 text-white md:mx-4 md:mb-4 md:px-14">
         <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-14">
           <div className="max-w-[34ch]">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <LogoAnel cor="#5a96f5" />
               <span className="display text-2xl font-bold leading-none tracking-[-0.02em]">focus</span>
             </div>
-            <p className="mt-4 text-[15px] leading-[1.55] text-white/70">
-              Cronômetro Pomodoro para estudantes — 25 minutos por vez, o
-              semestre inteiro.
+            <p className="mt-4 text-[14.5px] leading-[1.6] text-white/70">
+              Um cronômetro que virou placar. 25 minutos por vez, em qualquer área que você resolveu levar a sério.
             </p>
           </div>
-          <div className="flex flex-wrap gap-14">
+          <div className="flex flex-wrap gap-12 md:gap-16">
             <div>
-              <div className="eyebrow mb-4 text-white/50">Produto</div>
+              <div className="eyebrow mb-4 text-white/50 tracking-wider">PRODUTO</div>
               <ul className="grid list-none gap-3 p-0">
-                {['Timer', 'Fila de estudo', 'Quadro de constância', 'Presets'].map((l) => (
+                {['Timer', 'Fila de tarefas', 'Painel', 'Integrações'].map((l) => (
                   <li key={l}>
                     <button
                       onClick={onComecar}
-                      className="cursor-pointer text-[15px] text-white/70 transition-colors hover:text-white"
+                      className="cursor-pointer text-[14.5px] text-white/70 transition-colors hover:text-white"
                     >
                       {l}
                     </button>
@@ -117,17 +116,18 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
               </ul>
             </div>
             <div>
-              <div className="eyebrow mb-4 text-white/50">Método</div>
+              <div className="eyebrow mb-4 text-white/50 tracking-wider">MÉTODO</div>
               <ul className="grid list-none gap-3 p-0">
                 {[
-                  { rotulo: 'As quatro regras', destino: 'Method' as Pagina },
+                  { rotulo: 'Como funciona', destino: 'Method' as Pagina },
+                  { rotulo: 'Modo Silencioso', destino: 'Method' as Pagina },
+                  { rotulo: 'XP e níveis', destino: 'Method' as Pagina },
                   { rotulo: 'Planos', destino: 'Pricing' as Pagina },
-                  { rotulo: 'Criar conta', destino: 'Get started' as Pagina },
                 ].map((l) => (
                   <li key={l.rotulo}>
                     <button
                       onClick={() => setPagina(l.destino)}
-                      className="cursor-pointer text-[15px] text-white/70 transition-colors hover:text-white"
+                      className="cursor-pointer text-[14.5px] text-white/70 transition-colors hover:text-white"
                     >
                       {l.rotulo}
                     </button>
@@ -136,33 +136,35 @@ export function SiteShell({ pagina, setPagina, onComecar, children }: SiteShellP
               </ul>
             </div>
             <div>
-              <div className="eyebrow mb-4 text-white/50">Campus</div>
+              <div className="eyebrow mb-4 text-white/50 tracking-wider">CONTATO</div>
               <ul className="grid list-none gap-3 p-0">
-                {['Grátis com e-mail acadêmico', 'Para grupos de estudo'].map((l) => (
-                  <li key={l} className="text-[15px] text-white/70">
-                    {l}
-                  </li>
-                ))}
                 <li>
                   <a
-                    href="mailto:hello@focus.study"
-                    className="text-[15px] text-white/70 transition-colors hover:text-white"
+                    href="mailto:oi@focus.app"
+                    className="text-[14.5px] text-white/70 transition-colors hover:text-white"
                   >
-                    hello@focus.study
+                    oi@focus.app
                   </a>
                 </li>
+                {['Central de ajuda', 'Privacidade'].map((l) => (
+                  <li key={l}>
+                    <span className="text-[14.5px] text-white/70">
+                      {l}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-14 max-w-[1180px] border-t border-white/[0.14] pt-6 text-xs text-white/50">
-          © 2026 Focus. Feito para quem tem 400 páginas até sexta.
+        <div className="mx-auto mt-14 max-w-[1180px] border-t border-white/[0.12] pt-6 text-[13px] text-white/50">
+          © 2026 Focus · Feito com muito café e pouca paciência
         </div>
         {/* a palavra gigante cortada pela borda inferior */}
-        <div aria-hidden="true" className="relative mx-auto mt-10 max-w-[1180px]">
+        <div aria-hidden="true" className="relative mx-auto mt-8 max-w-[1180px]">
           <div
-            className="display select-none font-extrabold leading-[0.76] text-white"
-            style={{ fontSize: '21vw', letterSpacing: '-0.05em', marginBottom: '-0.28em' }}
+            className="display select-none font-extrabold leading-[0.76] text-white/[0.06]"
+            style={{ fontSize: '21vw', letterSpacing: '-0.05em', marginBottom: '-0.24em' }}
           >
             focus
           </div>
