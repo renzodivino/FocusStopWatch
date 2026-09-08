@@ -4,6 +4,7 @@ import { Badge } from '../components/Badge'
 import { Botao } from '../components/Button'
 import { SelectDS, CheckboxDS, InputDS } from '../components/Forms'
 import { SectionHeading } from '../components/SectionHeading'
+import { tocarChimeFocoConcluido } from '../lib/audio'
 
 interface SettingsViewProps {
   preset: Preset
@@ -82,11 +83,20 @@ export function SettingsView({ preset, ajustes, onAtualizar, setAjustes }: Setti
           />
         </Row>
         <Row title="Chime when a session ends" hint="A single soft tone, no repeat.">
-          <CheckboxDS
-            rotulo={ajustes.som ? 'On' : 'Off'}
-            marcado={ajustes.som}
-            onChange={(e) => setAjustes({ ...ajustes, som: e.target.checked })}
-          />
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => tocarChimeFocoConcluido()}
+              className="cursor-pointer rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 active:scale-95 transition-all"
+            >
+              Testar som 🔔
+            </button>
+            <CheckboxDS
+              rotulo={ajustes.som ? 'On' : 'Off'}
+              marcado={ajustes.som}
+              onChange={(e) => setAjustes({ ...ajustes, som: e.target.checked })}
+            />
+          </div>
         </Row>
         <Row
           title="Dim the room during focus"
