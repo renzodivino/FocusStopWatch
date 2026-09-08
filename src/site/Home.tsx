@@ -1,9 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
 import type { Pagina } from './SiteShell'
-import { Section } from './Section'
 import { Aneis, Azul, Doodle, Hl } from './decor'
-import { Parallax, Reveal } from './motion'
+import { Parallax } from './motion'
 import { Chip } from './pecas'
 import HeroGamificado from './Hero'
 import { AppPreview } from './AppPreview'
@@ -14,6 +11,8 @@ import { PresetsNomeados } from './PresetsNomeados'
 import { ParaQuemPersonas } from './ParaQuemPersonas'
 import { RegistroHeatmap } from './RegistroHeatmap'
 import { QuemContaDepoimentos } from './QuemContaDepoimentos'
+import { PerguntasFaq } from './PerguntasFaq'
+import { CtaFinalBanner } from './CtaFinalBanner'
 
 /* ---- Hero anterior: painel azul-claro com anéis tracejados e doodles (mantido para revisão visual) ---- */
 export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
@@ -138,159 +137,7 @@ export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
 
 
 
-/* ---- FAQ ---- */
-const FAQ = [
-  {
-    q: 'E se eu for interrompido no meio da rodada?',
-    a: 'A rodada não conta. Anote a distração numa linha, termine o tempo e resolva na pausa. A regra parece severa, mas o objetivo dela não é punir — é te mostrar quantas interrupções o seu dia realmente tem, o que costuma ser uma surpresa desagradável na primeira semana e uma informação útil na terceira.',
-  },
-  {
-    q: 'Vinte e cinco minutos é pouco para mim.',
-    a: 'Então mude. O clássico é o padrão, não uma regra: existem presets de 45 e 50 minutos, e quem escreve TCC quase sempre usa esses. O que não muda é a estrutura — bloco de foco, pausa curta, pausa longa depois de quatro rodadas.',
-  },
-  {
-    q: 'Preciso pagar para usar?',
-    a: 'Não. Com e-mail acadêmico o timer, a fila de estudo e o quadro de constância são gratuitos, sem contagem regressiva de teste e sem recurso que trava no meio da prova. O plano pago existe para estatísticas do semestre inteiro e para grupos.',
-  },
-  {
-    q: 'Funciona se eu estudo em grupo?',
-    a: 'Sim. Uma sala silenciosa compartilha só o cronômetro e as rodadas concluídas de cada pessoa — não há chat, câmera ou microfone. A ideia é a companhia da biblioteca, não uma reunião.',
-  },
-  {
-    q: 'Perco meu histórico se eu parar por um mês?',
-    a: 'Não. O quadro de constância guarda o semestre inteiro, buracos incluídos. Os buracos são parte do dado: eles mostram quais semanas do calendário te derrubam, e isso vale tanto quanto uma sequência longa.',
-  },
-  {
-    q: 'Isso não é só um cronômetro que já tem no celular?',
-    a: 'Um cronômetro conta o tempo. Focus conta rodadas por tarefa, guarda o bloco com nome, escurece a tela durante o foco e transforma o semestre em uma imagem. A diferença não é medir — é lembrar.',
-  },
-]
-
-function ItemFaq({
-  pergunta,
-  resposta,
-  ativa,
-  onToggle,
-}: {
-  pergunta: string
-  resposta: string
-  ativa: boolean
-  onToggle: () => void
-}) {
-  const corpoRef = useRef<HTMLDivElement>(null)
-  const [altura, setAltura] = useState(0)
-  useEffect(() => {
-    if (corpoRef.current) setAltura(corpoRef.current.scrollHeight)
-  }, [ativa])
-  return (
-    <div className="border-t border-gray-200 py-6 last:border-b">
-      <button
-        onClick={onToggle}
-        aria-expanded={ativa}
-        className="flex w-full cursor-pointer items-center justify-between gap-6 text-left"
-      >
-        <span className="display text-[19px] font-bold tracking-[-0.02em] text-gray-950">
-          {pergunta}
-        </span>
-        <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-[220ms] ${
-            ativa ? 'bg-gray-950 text-white' : 'bg-gray-100 text-gray-700'
-          }`}
-        >
-          <Plus
-            size={15}
-            strokeWidth={2.5}
-            className={`transition-transform duration-[220ms] ease-[var(--ease-standard)] ${
-              ativa ? 'rotate-45' : ''
-            }`}
-          />
-        </span>
-      </button>
-      <div
-        ref={corpoRef}
-        className="overflow-hidden transition-all duration-[420ms] ease-[var(--ease-out-soft)]"
-        style={{ maxHeight: ativa ? altura : 0, opacity: ativa ? 1 : 0 }}
-      >
-        <p className="mt-4 max-w-[62ch] text-pretty text-[15.5px] leading-[1.65] text-gray-600">
-          {resposta}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function Perguntas() {
-  const [aberta, setAberta] = useState(0)
-  return (
-    <Section>
-      <div className="grid gap-12 md:grid-cols-[300px_1fr] md:gap-20">
-        <div className="md:sticky md:top-28 md:self-start">
-          <Reveal>
-            <h2 className="headline text-[34px] text-gray-950 md:text-[40px]">
-              Perguntas
-              <br />
-              <Hl>honestas</Hl>
-            </h2>
-            <p className="mt-5 text-pretty text-[15px] leading-[1.6] text-gray-600">
-              As que a gente mais ouve, respondidas sem rodeio. Se a sua não está
-              aqui, escreva para{' '}
-              <a href="mailto:hello@focus.study" className="font-semibold text-blue-600 hover:underline">
-                hello@focus.study
-              </a>
-              .
-            </p>
-          </Reveal>
-        </div>
-        <div>
-          {FAQ.map((item, i) => (
-            <ItemFaq
-              key={item.q}
-              pergunta={item.q}
-              resposta={item.a}
-              ativa={i === aberta}
-              onToggle={() => setAberta(i === aberta ? -1 : i)}
-            />
-          ))}
-        </div>
-      </div>
-    </Section>
-  )
-}
-
-/* ---- CTA final: painel azul com doodles de contorno ---- */
-function CtaFinal({ setPagina }: { setPagina: (p: Pagina) => void }) {
-  return (
-    <Section tom="blue" className="text-center">
-      <Doodle forma="plus" contorno tamanho={54} className="absolute left-[7%] top-[14%] hidden md:block" />
-      <Doodle forma="fatia" cor="var(--color-sun-300)" contorno tamanho={48} className="absolute right-[6%] top-[10%] hidden -rotate-12 md:block" />
-      <Doodle forma="bola" cor="var(--color-rose-400)" contorno tamanho={26} className="absolute bottom-[18%] left-[16%] hidden md:block" />
-      <Doodle forma="pilula" cor="var(--color-sun-300)" contorno tamanho={58} className="absolute bottom-[8%] right-[13%] hidden md:block" />
-      <h2 className="headline mx-auto max-w-[16ch] text-[38px] text-white md:text-[56px]">
-        Comece a primeira rodada hoje
-      </h2>
-      <p className="mx-auto mt-5 max-w-[40ch] text-pretty text-[15.5px] leading-[1.6] text-white">
-        Grátis com e-mail de estudante. Leva menos tempo do que decidir o que
-        estudar.
-      </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button
-          onClick={() => setPagina('Get started')}
-          className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-gray-950 transition-colors duration-150 hover:bg-white/90 active:scale-[0.985]"
-        >
-          Criar minha conta
-        </button>
-        <button
-          onClick={() => setPagina('Pricing')}
-          className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full border border-white/40 px-7 text-[15px] font-semibold text-white transition-colors duration-150 hover:border-white hover:bg-white/10 active:scale-[0.985]"
-        >
-          Ver planos
-        </button>
-      </div>
-    </Section>
-  )
-}
-
-/* ---- Página ---- */
+/* ---- Página Principal (Todas as 11 Seções do Design Oficial) ---- */
 export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
   return (
     <>
@@ -321,8 +168,11 @@ export function Home({ setPagina }: { setPagina: (p: Pagina) => void }) {
       {/* Seção 9 do PDF: Quem já conta em rodadas (Depoimentos 2x2) */}
       <QuemContaDepoimentos />
 
-      <Perguntas />
-      <CtaFinal setPagina={setPagina} />
+      {/* Seção 10 do PDF: Perguntas honestas (FAQ Accordion) */}
+      <PerguntasFaq />
+
+      {/* Seção 11 do PDF: CTA Final */}
+      <CtaFinalBanner setPagina={setPagina} />
     </>
   )
 }
