@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Tarefa } from '../lib/types'
+import type { Tarefa, AreaFoco } from '../lib/types'
 import { TaskRow } from '../components/TaskRow'
 import { Badge } from '../components/Badge'
 import { Botao } from '../components/Button'
@@ -13,11 +13,17 @@ interface QueueViewProps {
   onEscolherTarefa: (id: string) => void
 }
 
-const SUBJECTS = ['Physical Chemistry', 'Linear Algebra', 'Biology II', 'History of Science']
+const AREAS: { rotulo: string; valor: AreaFoco }[] = [
+  { rotulo: 'Estudo', valor: 'estudo' },
+  { rotulo: 'Dev', valor: 'dev' },
+  { rotulo: 'Físico', valor: 'fisico' },
+  { rotulo: 'Xadrez', valor: 'xadrez' },
+]
 
 export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa }: QueueViewProps) {
   const [title, setTitle] = useState('')
-  const [subject, setSubject] = useState('Physical Chemistry')
+  const [area, setArea] = useState<string>('Estudo')
+  const [subject, setSubject] = useState('')
   const [target, setTarget] = useState('4')
 
   const open = tarefas.filter((t) => !t.concluida)
@@ -26,16 +32,19 @@ export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa
 
   const add = () => {
     if (!title.trim()) return
+    const matchedArea = AREAS.find((a) => a.rotulo === area)?.valor ?? 'estudo'
     const nova: Tarefa = {
       id: `task-${Date.now()}`,
       titulo: title.trim(),
-      materia: subject,
+      categoria: matchedArea,
+      materia: subject.trim() || undefined,
       estimadas: Number(target),
       feitas: 0,
       concluida: false,
     }
     setTarefas([...tarefas, nova])
     setTitle('')
+    setSubject('')
   }
 
   const toggle = (id: string) => {
@@ -45,34 +54,41 @@ export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa
   return (
     <div className="min-h-[620px] rounded-[32px] border border-gray-200 bg-white p-10 shadow-s">
       <SectionHeading
-        titulo="Study queue"
-        descricao={`Estimate each task in pomodoros before you start — ${planned} planned for today (${Math.round((planned * 25) / 60 * 10) / 10}h).`}
-        acoes={<Badge tom="accent">{open.length} open</Badge>}
+        titulo="Fila de Tarefas"
+        descricao={`Estime cada tarefa em pomodoros antes de começar — ${planned} planejados para hoje (${Math.round((planned * 25) / 60 * 10) / 10}h).`}
+        acoes={<Badge tom="accent">{open.length} abertas</Badge>}
       />
 
       <div className="mb-8 rounded-[22px] bg-gray-100 p-6">
-        <div className="grid items-end gap-4 lg:grid-cols-[2fr_1.2fr_0.7fr_auto]">
+        <div className="grid items-end gap-4 lg:grid-cols-[1.8fr_1fr_1.2fr_0.6fr_auto]">
           <InputDS
-            rotulo="What are you working on?"
-            placeholder="Read Ch. 4 — Kinetics"
+            rotulo="O que você vai focar?"
+            placeholder="Ex: Cap. 4 de Termodinâmica, Refatorar API..."
             valor={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && add()}
           />
           <SelectDS
-            rotulo="Subject"
+            rotulo="Área"
+            valor={area}
+            onChange={(e) => setArea(e.target.value)}
+            opcoes={AREAS.map((a) => a.rotulo)}
+          />
+          <InputDS
+            rotulo="Matéria / Tópico (opcional)"
+            placeholder="Ex: Química, Frontend..."
             valor={subject}
             onChange={(e) => setSubject(e.target.value)}
-            opcoes={SUBJECTS}
+            onKeyDown={(e) => e.key === 'Enter' && add()}
           />
           <SelectDS
-            rotulo="Pomodoros"
+            rotulo="Rodadas"
             valor={target}
             onChange={(e) => setTarget(e.target.value)}
             opcoes={['1', '2', '3', '4', '6', '8']}
           />
           <Botao onClick={add} className="h-12">
-            Add task
+            Adicionar
           </Botao>
         </div>
       </div>
@@ -82,6 +98,7 @@ export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa
           <TaskRow
             key={t.id}
             titulo={t.titulo}
+            categoria={t.categoria}
             materia={t.materia}
             feitas={t.feitas}
             estimadas={t.estimadas}
@@ -94,12 +111,13 @@ export function QueueView({ tarefas, setTarefas, tarefaAtivaId, onEscolherTarefa
 
       {done.length > 0 && (
         <>
-          <div className="eyebrow mb-4 mt-10 text-gray-500">Completed · {done.length}</div>
+          <div className="eyebrow mb-4 mt-10 text-gray-500">Concluídas · {done.length}</div>
           <div className="grid gap-2">
             {done.map((t) => (
               <TaskRow
                 key={t.id}
                 titulo={t.titulo}
+                categoria={t.categoria}
                 materia={t.materia}
                 feitas={t.feitas}
                 estimadas={t.estimadas}

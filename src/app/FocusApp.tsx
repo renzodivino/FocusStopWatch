@@ -7,6 +7,8 @@ import { TimerView } from './TimerView'
 import { QueueView } from './QueueView'
 import { StatsView } from './StatsView'
 import { SettingsView } from './SettingsView'
+import { supabase } from '../lib/supabase'
+import { OnboardingModal } from '../components/OnboardingModal'
 
 type Aba = 'Timer' | 'Tasks' | 'Stats' | 'Settings'
 
@@ -40,8 +42,13 @@ interface FocusAppProps {
 
 export function FocusApp({ onVoltar }: FocusAppProps) {
   const [estado, setEstado] = useState<FocusState>(carregarEstado)
-  const [aba, setAba] = useState<Aba>('Timer')
+  const [aba, setAba] = useState<Aba>(() => {
+    return window.location.hash.includes('configuracoes') ? 'Settings' : 'Timer'
+  })
   const [tarefaAtivaId, setTarefaAtivaId] = useState<string | null>(null)
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    return !localStorage.getItem('focus:onboarding_completed')
+  })
 
   useEffect(() => {
     salvarEstado(estado)
@@ -59,17 +66,19 @@ export function FocusApp({ onVoltar }: FocusAppProps) {
   }, [estado.tarefas, tarefaAtivaId])
 
   const registrarFoco = useCallback(() => {
+    const preset = estado.presets.find((p) => p.id === estado.presetAtivoId) ?? estado.presets[0]
+    const alvo =
+      estado.tarefas.find((t) => t.id === tarefaAtivaId && !t.concluida) ??
+      estado.tarefas.find((t) => !t.concluida)
+
     setEstado((prev) => {
       const hoje = hojeISO()
       const historico = { ...prev.historico, [hoje]: (prev.historico[hoje] ?? 0) + 1 }
-      const preset = prev.presets.find((p) => p.id === prev.presetAtivoId) ?? prev.presets[0]
       const historicoMin = {
         ...prev.historicoMin,
         [hoje]: (prev.historicoMin[hoje] ?? 0) + preset.foco,
       }
-      const alvoId =
-        prev.tarefas.find((t) => t.id === tarefaAtivaId && !t.concluida)?.id ??
-        prev.tarefas.find((t) => !t.concluida)?.id
+      const alvoId = alvo?.id
       const tarefas = alvoId
         ? prev.tarefas.map((t) => {
             if (t.id !== alvoId) return t
@@ -79,7 +88,32 @@ export function FocusApp({ onVoltar }: FocusAppProps) {
         : prev.tarefas
       return { ...prev, historico, historicoMin, tarefas }
     })
-  }, [tarefaAtivaId])
+
+    // Grava atividade no Supabase (aciona a trigger de pontuação)
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        const cat = alvo?.categoria || 'estudo'
+        const tipo = cat === 'dev' ? 'dev' : cat === 'fisico' ? 'corrida' : cat === 'xadrez' ? 'xadrez' : 'estudo'
+        supabase
+          .from('activities')
+          .insert({
+            user_id: user.id,
+            type: tipo,
+            source: 'manual',
+            value: preset.foco,
+            metadata: {
+              tarefa_id: alvo?.id ?? null,
+              tarefa_titulo: alvo?.titulo ?? null,
+              preset_id: preset.id,
+              preset_nome: preset.nome,
+            },
+          })
+          .then(({ error }) => {
+            if (error) console.error('Erro ao registrar atividade no Supabase:', error)
+          })
+      }
+    })
+  }, [estado.presets, estado.presetAtivoId, estado.tarefas, tarefaAtivaId])
 
   const registrarPulo = useCallback(() => {
     setEstado((prev) => ({ ...prev, focosPulados: prev.focosPulados + 1 }))
@@ -235,6 +269,10 @@ export function FocusApp({ onVoltar }: FocusAppProps) {
           />
         )}
       </main>
+
+      {showOnboarding && (
+        <OnboardingModal onConcluir={() => setShowOnboarding(false)} />
+      )}
     </div>
   )
 }

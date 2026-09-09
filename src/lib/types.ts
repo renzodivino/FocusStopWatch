@@ -10,10 +10,13 @@ export interface Preset {
   rodadas: number
 }
 
+export type AreaFoco = 'estudo' | 'dev' | 'fisico' | 'xadrez'
+
 export interface Tarefa {
   id: string
   titulo: string
-  materia: string
+  categoria?: AreaFoco
+  materia?: string
   estimadas: number
   feitas: number
   concluida: boolean
