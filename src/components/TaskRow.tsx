@@ -1,5 +1,6 @@
 interface TaskRowProps {
   titulo: string
+  categoria?: string
   materia?: string
   feitas: number
   estimadas: number
@@ -12,6 +13,7 @@ interface TaskRowProps {
 
 export function TaskRow({
   titulo,
+  categoria,
   materia,
   feitas,
   estimadas,
@@ -51,12 +53,29 @@ export function TaskRow({
         {concluida ? '✓' : ''}
       </button>
       <div className="min-w-0 flex-1">
-        <div
-          className={`truncate text-[15px] font-medium ${
-            inverso ? 'text-white' : 'text-gray-950'
-          } ${concluida ? 'line-through' : ''}`}
-        >
-          {titulo}
+        <div className="flex items-center gap-2">
+          <div
+            className={`truncate text-[15px] font-medium ${
+              inverso ? 'text-white' : 'text-gray-950'
+            } ${concluida ? 'line-through' : ''}`}
+          >
+            {titulo}
+          </div>
+          {categoria && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-medium tracking-wide uppercase ${
+                categoria === 'dev'
+                  ? 'bg-emerald-500/10 text-emerald-600'
+                  : categoria === 'fisico'
+                    ? 'bg-amber-500/10 text-amber-600'
+                    : categoria === 'xadrez'
+                      ? 'bg-purple-500/10 text-purple-600'
+                      : 'bg-blue-500/10 text-blue-600'
+              }`}
+            >
+              {categoria}
+            </span>
+          )}
         </div>
         {materia && (
           <div className={`mt-0.5 text-xs ${inverso ? 'text-white/60' : 'text-gray-500'}`}>

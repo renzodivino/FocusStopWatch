@@ -21,9 +21,11 @@ const HASH_POR_PAGINA: Record<Pagina, string> = {
 type Rota = { tipo: 'app' } | { tipo: 'site'; pagina: Pagina }
 
 function rotaAtual(): Rota {
-  switch (window.location.hash) {
-    case '#app':
-      return { tipo: 'app' }
+  const hash = window.location.hash
+  if (hash.startsWith('#app')) {
+    return { tipo: 'app' }
+  }
+  switch (hash) {
     case '#metodo':
       return { tipo: 'site', pagina: 'Method' }
     case '#planos':
