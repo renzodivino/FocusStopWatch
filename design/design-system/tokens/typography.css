@@ -1,0 +1,27 @@
+:root{
+--fs-display-xl:76px;--fs-display-l:56px;--fs-display-m:40px;--fs-heading-l:30px;--fs-heading-m:24px;--fs-heading-s:19px;--fs-body-l:17px;--fs-body-m:15px;--fs-body-s:13.5px;--fs-caption:12px;--fs-overline:11px;--fs-timer:132px;--fs-timer-sm:56px;
+--lh-tight:1.06; /* @kind other */
+--lh-snug:1.18; /* @kind other */
+--lh-heading:1.28; /* @kind other */
+--lh-body:1.55; /* @kind other */
+--lh-loose:1.7; /* @kind other */
+--ls-display:-0.03em; /* @kind other */
+--ls-heading:-0.02em; /* @kind other */
+--ls-body:-0.005em; /* @kind other */
+--ls-overline:0.14em; /* @kind other */
+--fw-light:300; /* @kind other */
+--fw-regular:400; /* @kind other */
+--fw-medium:500; /* @kind other */
+--fw-semibold:600; /* @kind other */
+--fw-bold:700; /* @kind other */
+--fw-black:800; /* @kind other */
+/* Composite roles */
+--type-display:var(--fw-medium) var(--fs-display-xl)/var(--lh-tight) var(--font-display); /* @kind font */
+--type-h1:var(--fw-semibold) var(--fs-display-m)/var(--lh-snug) var(--font-display); /* @kind font */
+--type-h2:var(--fw-semibold) var(--fs-heading-l)/var(--lh-heading) var(--font-display); /* @kind font */
+--type-h3:var(--fw-semibold) var(--fs-heading-s)/var(--lh-heading) var(--font-display); /* @kind font */
+--type-body:var(--fw-regular) var(--fs-body-m)/var(--lh-body) var(--font-body); /* @kind font */
+--type-caption:var(--fw-regular) var(--fs-caption)/var(--lh-body) var(--font-body); /* @kind font */
+--type-timer:var(--fw-medium) var(--fs-timer)/1 var(--font-display); /* @kind font */
+--type-overline:var(--fw-medium) var(--fs-overline)/1.2 var(--font-body); /* @kind font */
+}

@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Hanken Grotesk", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Ramp neutra quente — a espinha do sistema */
+  --color-gray-0: #ffffff;
+  --color-gray-25: #fdfcfa;
+  --color-gray-50: #f7f6f3;
+  --color-gray-100: #efedea;
+  --color-gray-200: #e2e0dc;
+  --color-gray-300: #c9c8c3;
+  --color-gray-400: #a1a19c;
+  --color-gray-500: #7b7b76;
+  --color-gray-600: #575753;
+  --color-gray-700: #3a3a37;
+  --color-gray-800: #232322;
+  --color-gray-900: #141414;
+  --color-gray-950: #0b0b0a;
+
+  /* Azul = uma sessão de foco está acontecendo — tokens oficiais do design */
+  --color-blue-50: #ecf3ff;
+  --color-blue-100: #d5e5ff;
+  --color-blue-200: #b3d0fd;
+  --color-blue-300: #8ebaff;
+  --color-blue-400: #5a96f5;
+  --color-blue-500: #2f7bff;
+  --color-blue-600: #1560e8;
+  --color-blue-700: #0f4ab4;
+  --color-blue-900: #0a2a66;
+
+  /* Sol = "olhe aqui" — ênfase, nunca estado */
+  --color-sun-100: #fff1cc;
+  --color-sun-300: #ffd166;
+  --color-sun-500: #f5a623;
+  --color-sun-700: #c2700b;
+  --color-sun-900: #6f3d04;
+  --color-cream-50: #fdfbf7;
+  --color-cream-100: #f7f4ed;
+  --color-cream-200: #ebe6da;
+  --color-mint-100: #e3f2e8;
+  --color-sky-100: #e8f0fb;
+  --color-rose-100: #fbe9ec;
+  --color-rose-400: #f07089;
+  --color-grass-500: #3cab6d;
+
+  /* Alias: componentes antigos usam violet-* — agora rendem o azul da marca */
+  --color-violet-50: #ecf3ff;
+  --color-violet-100: #d5e5ff;
+  --color-violet-300: #8ebaff;
+  --color-violet-500: #2f7bff;
+  --color-violet-600: #1560e8;
+  --color-violet-700: #0f4ab4;
+  --color-violet-900: #0a2a66;
+
+  --radius-xs: 6px;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-shell: 32px;
+
+  --shadow-xs: 0 1px 2px rgba(11, 11, 10, 0.05);
+  --shadow-s: 0 2px 6px rgba(11, 11, 10, 0.06), 0 1px 2px rgba(11, 11, 10, 0.04);
+  --shadow-m: 0 8px 24px rgba(11, 11, 10, 0.08), 0 2px 6px rgba(11, 11, 10, 0.04);
+  --shadow-l: 0 20px 48px rgba(11, 11, 10, 0.12), 0 4px 12px rgba(11, 11, 10, 0.06);
+
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Modos de sessão — o anel de foco carrega o azul da marca */
+  --session-focus: var(--color-blue-600);
+  --session-focus-soft: var(--color-blue-50);
+  --session-short: var(--color-gray-600);
+  --session-long: var(--color-gray-950);
+  --dial-track: var(--color-gray-200);
+  --dial-track-inverse: rgba(255, 255, 255, 0.16);
+
+  --surface-glass: rgba(255, 255, 255, 0.14);
+  --surface-glass-strong: rgba(255, 255, 255, 0.72);
+  --surface-glass-dark: rgba(11, 11, 10, 0.42);
+  --border-glass: rgba(255, 255, 255, 0.3);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(11, 11, 10, 0.18);
+  --scrim-bottom: linear-gradient(to top, rgba(11, 11, 10, 0.78) 0%, rgba(11, 11, 10, 0.34) 38%, rgba(11, 11, 10, 0) 72%);
+  --scrim-full: linear-gradient(to bottom, rgba(11, 11, 10, 0.42) 0%, rgba(11, 11, 10, 0.18) 45%, rgba(11, 11, 10, 0.62) 100%);
+  --photo-fallback: linear-gradient(135deg, #c9c8c3 0%, #e2e0dc 45%, #a1a19c 100%);
+  --photo-fallback-accent: linear-gradient(150deg, var(--color-blue-300) 0%, var(--color-blue-600) 60%, var(--color-blue-900) 100%);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background: var(--color-cream-50);
+    color: var(--color-gray-700);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-gray-950);
+  }
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+/* Headline pesada do design novo — Manrope 800, bem justa */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+/* Marca-texto atrás de uma palavra do título — geometria medida para
+   Manrope 800: o bottom conta a partir do em-box, não da linha de base */
+.mark {
+  position: relative;
+  display: inline-block;
+}
+.mark > .mark-bg {
+  position: absolute;
+  bottom: 0.24em;
+  height: 0.66em;
+  left: -0.1em;
+  right: -0.1em;
+  border-radius: 0.06em;
+  background: var(--color-sun-300);
+}
+.mark > .mark-word {
+  position: relative;
+  z-index: 1;
+}
+
+.digits {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}

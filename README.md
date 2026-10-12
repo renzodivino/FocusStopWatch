@@ -1,16 +1,30 @@
-# React + Vite
+# Focus — Pomodoro para estudantes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Um cronômetro Pomodoro para estudantes — 25 minutos de cada vez, o semestre inteiro.
 
-Currently, two official plugins are available:
+Front-end em **React 19 + TypeScript + Tailwind CSS v4** (Vite). Design monocromático
+baseado no brief `Focus — Pomodoro for students.pdf`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Estrutura
 
-## React Compiler
+Clone fiel do design system (`design/design-system/` + ui_kits do zip de referência).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Site** (`src/site/`) — 4 páginas, monocromático (violeta remapeado para cinza,
+  como no `Focus Site.html`): Home (PT), Method, Pricing, Get started.
+- **App** (`src/app/`, rota `/#app`) — violeta = sessão de foco; shell com sidebar:
+  - **Timer** — dial que esvazia, quiet mode (o app inteiro escurece durante o
+    foco), fila do dia com tarefa amarrada à sessão.
+  - **Tasks** — study queue com estimativa em pomodoros.
+  - **Stats** — pomodoros no semestre, streak grid de 12 semanas, semana em
+    barras, tempo por matéria.
+  - **Settings** — durações, auto-início, chime, dim, meta diária.
 
-## Expanding the ESLint configuration
+Persistência atual em `localStorage` (`focus:v1`). Back-end a definir.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Rodando
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check + build de produção
+```
