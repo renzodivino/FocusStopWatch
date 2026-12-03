@@ -82,7 +82,7 @@ export function HeroAntigo({ setPagina }: { setPagina: (p: Pagina) => void }) {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-gray-500">
-            <span>Grátis com e-mail acadêmico</span>
+            <span>Grátis para começar</span>
             <span aria-hidden="true">·</span>
             <span>Sem cartão</span>
             <span aria-hidden="true">·</span>

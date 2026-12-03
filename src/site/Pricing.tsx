@@ -13,9 +13,9 @@ interface Plano {
 
 const PLANOS: Plano[] = [
   {
-    nome: 'Estudante',
+    nome: 'Gratuito',
     preco: 'Grátis',
-    detalhe: 'Com e-mail acadêmico',
+    detalhe: 'Para começar (com seu e-mail)',
     itens: ['Timer e fila completos', 'Quadro de 12 semanas', 'Três matérias', 'Web e celular'],
   },
   {

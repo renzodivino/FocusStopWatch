@@ -1,0 +1,14 @@
+# O Vercel só precisa do front-end (Vite). Não envia back-end local, banco, segredos nem arquivos pesados.
+.env
+.env.*
+!.env.example
+server
+node_modules
+dist
+design
+files
+files.zip
+supabase
+*.pdf
+db.json
+CHECKPOINT_BLOCO_4.md

@@ -52,7 +52,7 @@ export function Signup() {
             <Azul>primeira rodada</Azul>
           </h1>
           <p className="mx-auto mt-6 max-w-[42ch] text-pretty text-[16px] leading-[1.6] text-gray-600">
-            Grátis com e-mail de estudante. Leva menos tempo do que decidir o
+            Grátis para começar. Leva menos tempo do que decidir o
             que estudar.
           </p>
         </div>
@@ -68,9 +68,9 @@ export function Signup() {
             <div className="grid gap-5 sm:grid-cols-2">
               <InputDS rotulo="Nome" placeholder="Ana" valor={nome} onChange={(e) => setNome(e.target.value)} />
               <InputDS
-                rotulo="E-mail acadêmico"
+                rotulo="E-mail"
                 type="email"
-                placeholder="ana@usp.br"
+                placeholder="ana@gmail.com"
                 valor={email}
                 onChange={(e) => setEmail(e.target.value)}
               />

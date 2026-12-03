@@ -35,7 +35,7 @@ export function Login({ setPagina }: { setPagina: (p: Pagina) => void }) {
           <Azul>sua rodada</Azul>
         </h1>
         <p className="mx-auto mt-6 max-w-[42ch] text-pretty text-[16px] leading-[1.6] text-gray-600">
-          Entre com o e-mail acadêmico que você usou no cadastro.
+          Entre com o e-mail que você usou no cadastro.
         </p>
       </div>
 
@@ -44,9 +44,9 @@ export function Login({ setPagina }: { setPagina: (p: Pagina) => void }) {
         className="mx-auto mt-12 max-w-[440px] rounded-[24px] border border-gray-200 bg-white p-8 shadow-m"
       >
         <InputDS
-          rotulo="E-mail acadêmico"
+          rotulo="E-mail"
           type="email"
-          placeholder="ana@usp.br"
+          placeholder="ana@gmail.com"
           valor={email}
           onChange={(e) => setEmail(e.target.value)}
         />

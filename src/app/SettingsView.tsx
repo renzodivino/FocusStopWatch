@@ -6,7 +6,7 @@ import { SelectDS, CheckboxDS, InputDS } from '../components/Forms'
 import { SectionHeading } from '../components/SectionHeading'
 import { tocarChimeFocoConcluido } from '../lib/audio'
 import { supabase } from '../lib/supabase'
-import { sair } from '../lib/auth'
+import { sair, usuarioAtual } from '../lib/auth'
 import { LogOut, Link2, CheckCircle2 } from 'lucide-react'
 
 interface SettingsViewProps {
@@ -49,9 +49,15 @@ export function SettingsView({ preset, ajustes, onAtualizar, setAjustes }: Setti
   // Carrega status de integrações e usuário autenticado
   useEffect(() => {
     async function carregar() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      setEmailUsuario(user.email ?? null)
+      const localUser = usuarioAtual()
+      if (localUser?.email) {
+        setEmailUsuario(localUser.email)
+      }
+
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) return
+        setEmailUsuario(user.email ?? localUser?.email ?? null)
 
       const { data: integracoes } = await supabase
         .from('integrations')
@@ -70,9 +76,12 @@ export function SettingsView({ preset, ajustes, onAtualizar, setAjustes }: Setti
           }
         }
       }
+    } catch {
+      // Sem conexão Supabase, mantém sessão local
     }
-    carregar()
-  }, [])
+  }
+  carregar()
+}, [])
 
   async function salvarChess() {
     if (!chessUser.trim()) return

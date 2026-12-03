@@ -1,8 +1,8 @@
-/* Cliente de Autenticação com Supabase Auth */
+/* Cliente de Autenticação — API Local (/api/auth) com fallback para Supabase */
 import { supabase } from './supabase'
 
 export interface Usuario {
-  id: string
+  id: string | number
   nome: string
   email: string
   estuda: string | null
@@ -10,6 +10,12 @@ export interface Usuario {
   destino: string | null
   resumo_semanal: number
   criado_em: string
+}
+
+interface RespostaAuth {
+  success: boolean
+  token: string
+  usuario: Usuario
 }
 
 const CHAVE_TOKEN = 'focus:token'
@@ -43,6 +49,28 @@ function salvarSessaoLocal(token: string, usuario: Usuario) {
   }
 }
 
+async function chamarApiLocal<T>(rota: string, corpo: unknown): Promise<T> {
+  let resp: Response
+  try {
+    resp = await fetch(`/api/auth/${rota}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    })
+  } catch {
+    throw new Error('Sem conexão com a API local')
+  }
+  // Sem back-end (ex.: site estático no Vercel) a resposta não é JSON — cai para o Supabase
+  if (!(resp.headers.get('content-type') ?? '').includes('application/json')) {
+    throw new Error('Sem conexão com a API local')
+  }
+  const dados = await resp.json().catch(() => ({}))
+  if (!resp.ok) {
+    throw new Error((dados as { error?: string }).error ?? 'Erro na requisição')
+  }
+  return dados as T
+}
+
 export async function cadastrar(dados: {
   nome: string
   email: string
@@ -52,67 +80,96 @@ export async function cadastrar(dados: {
   destino?: string
   resumoSemanal?: boolean
 }): Promise<Usuario> {
-  const { data, error } = await supabase.auth.signUp({
-    email: dados.email,
-    password: dados.senha,
-    options: {
-      data: {
-        nome: dados.nome,
-        estuda: dados.estuda ?? null,
-        meta_diaria: dados.metaDiaria ?? null,
-        destino: dados.destino ?? null,
-        resumo_semanal: dados.resumoSemanal ? 1 : 0,
-      },
-    },
-  })
+  // 1. Tenta API do back-end local primeiro
+  try {
+    const r = await chamarApiLocal<RespostaAuth>('register', dados)
+    salvarSessaoLocal(r.token, r.usuario)
+    return r.usuario
+  } catch (localErr) {
+    // Se o backend local respondeu com erro de validação (ex: email duplicado), repassa
+    if (localErr instanceof Error && !localErr.message.includes('Failed to fetch') && !localErr.message.includes('conexão')) {
+      throw localErr
+    }
 
-  if (error) {
-    throw new Error(error.message)
+    // 2. Tenta Supabase apenas se a API local estiver inacessível
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: dados.email,
+        password: dados.senha,
+        options: {
+          data: {
+            nome: dados.nome,
+            estuda: dados.estuda ?? null,
+            meta_diaria: dados.metaDiaria ?? null,
+            destino: dados.destino ?? null,
+            resumo_semanal: dados.resumoSemanal ? 1 : 0,
+          },
+        },
+      })
+
+      if (error) throw new Error(error.message)
+      if (!data.user) throw new Error('Não foi possível criar a conta. Verifique os dados informados.')
+
+      const usuario = formatarUsuario(data.user)
+      if (data.session?.access_token) {
+        salvarSessaoLocal(data.session.access_token, usuario)
+      } else {
+        localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario))
+      }
+      return usuario
+    } catch (supabaseErr) {
+      // Mostra o erro real do Supabase (ex.: senha incorreta) em vez do erro de conexão local
+      throw supabaseErr instanceof Error ? supabaseErr : localErr
+    }
   }
-
-  if (!data.user) {
-    throw new Error('Não foi possível criar a conta. Verifique os dados informados.')
-  }
-
-  const usuario = formatarUsuario(data.user)
-  if (data.session?.access_token) {
-    salvarSessaoLocal(data.session.access_token, usuario)
-  } else {
-    // Se confirmação de e-mail estiver ativa, salva dados do usuário preliminar
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario))
-  }
-
-  return usuario
 }
 
 export async function entrar(email: string, senha: string): Promise<Usuario> {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password: senha,
-  })
-
-  if (error) {
-    if (error.message.includes('Email not confirmed')) {
-      throw new Error('Por favor, confirme seu e-mail ou desative a confirmação no painel do Supabase.')
+  // 1. Tenta API do back-end local primeiro
+  try {
+    const r = await chamarApiLocal<RespostaAuth>('login', { email, senha })
+    salvarSessaoLocal(r.token, r.usuario)
+    return r.usuario
+  } catch (localErr) {
+    // Se foi erro de credenciais inválidas na API local, repassa
+    if (localErr instanceof Error && !localErr.message.includes('Failed to fetch') && !localErr.message.includes('conexão')) {
+      throw localErr
     }
-    if (error.message.includes('Invalid login credentials')) {
-      throw new Error('E-mail ou senha incorretos.')
+
+    // 2. Tenta Supabase se API local não estiver acessível
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password: senha,
+      })
+
+      if (error) {
+        if (error.message.includes('Email not confirmed')) {
+          throw new Error('Por favor, confirme seu e-mail ou desative a confirmação no painel do Supabase.')
+        }
+        if (error.message.includes('Invalid login credentials')) {
+          throw new Error('E-mail ou senha incorretos.')
+        }
+        throw new Error(error.message)
+      }
+
+      if (!data.user || !data.session) {
+        throw new Error('Erro ao iniciar sessão.')
+      }
+
+      const usuario = formatarUsuario(data.user)
+      salvarSessaoLocal(data.session.access_token, usuario)
+      return usuario
+    } catch (supabaseErr) {
+      // Mostra o erro real do Supabase (ex.: senha incorreta) em vez do erro de conexão local
+      throw supabaseErr instanceof Error ? supabaseErr : localErr
     }
-    throw new Error(error.message)
   }
-
-  if (!data.user || !data.session) {
-    throw new Error('Erro ao iniciar sessão.')
-  }
-
-  const usuario = formatarUsuario(data.user)
-  salvarSessaoLocal(data.session.access_token, usuario)
-  return usuario
 }
 
 export async function sair() {
   try {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut().catch(() => {})
   } finally {
     localStorage.removeItem(CHAVE_TOKEN)
     localStorage.removeItem(CHAVE_USUARIO)
@@ -129,11 +186,17 @@ export function usuarioAtual(): Usuario | null {
 }
 
 export async function obterUsuarioRemoto(): Promise<Usuario | null> {
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-  const usuario = formatarUsuario(user)
-  localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario))
-  return usuario
+  const local = usuarioAtual()
+  if (local) return local
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return null
+    const usuario = formatarUsuario(user)
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario))
+    return usuario
+  } catch {
+    return null
+  }
 }
 
 export function logado(): boolean {
